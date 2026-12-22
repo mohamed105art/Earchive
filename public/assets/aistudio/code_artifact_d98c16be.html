@@ -1,0 +1,2094 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>المنظومة الشاملة لتدريب رئيس مصلحة حفظ الأرشيف | وزارة العدل</title>
+<style>
+  :root {
+    --bg: #0b1120;
+    --surface: #111827;
+    --surface-2: #1e293b;
+    --surface-3: #0f172a;
+    --text: #f1f5f9;
+    --text-soft: #cbd5e1;
+    --muted: #94a3b8;
+    --border: #263449;
+    --navy-bar: #090f1d;
+    --emerald: #10b981;
+    --emerald-dim: rgba(16, 185, 129, 0.14);
+    --emerald-text: #6ee7b7;
+    --amber: #f59e0b;
+    --amber-dim: rgba(245, 158, 11, 0.14);
+    --amber-text: #fcd34d;
+    --red: #ef4444;
+    --red-dim: rgba(239, 68, 68, 0.15);
+    --red-text: #fca5a5;
+    --blue: #38bdf8;
+    --blue-dim: rgba(56, 189, 248, 0.14);
+    --blue-text: #7dd3fc;
+    --radius: 14px;
+    --radius-sm: 10px;
+    --shadow: 0 4px 18px rgba(0, 0, 0, 0.35);
+  }
+
+  html[data-theme="light"] {
+    --bg: #f3f6fa;
+    --surface: #ffffff;
+    --surface-2: #f8fafc;
+    --surface-3: #eef2f7;
+    --text: #0f2544;
+    --text-soft: #334155;
+    --muted: #64748b;
+    --border: #dce4ee;
+    --navy-bar: #0f2544;
+    --emerald: #0b7a5c;
+    --emerald-dim: #e6f4ef;
+    --emerald-text: #065f46;
+    --amber: #b45309;
+    --amber-dim: #fef3c7;
+    --amber-text: #92400e;
+    --red: #b91c1c;
+    --red-dim: #fee2e2;
+    --red-text: #991b1b;
+    --blue: #0369a1;
+    --blue-dim: #e0f2fe;
+    --blue-text: #075985;
+    --shadow: 0 2px 10px rgba(15, 37, 68, 0.07);
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Segoe UI", "Noto Sans Arabic", "Cairo", "Tajawal", system-ui, -apple-system, sans-serif;
+    line-height: 1.65;
+    overflow-x: hidden;
+    transition: background 0.2s, color 0.2s;
+  }
+
+  /* Header */
+  .app-header {
+    background: var(--navy-bar);
+    color: #f8fafc;
+    padding: 13px 16px;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+  }
+  .header-inner {
+    max-width: 1180px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .brand { display: flex; align-items: center; gap: 11px; min-width: 0; }
+  .brand-icon {
+    width: 40px; height: 40px;
+    border-radius: 11px;
+    background: #0b7a5c;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .brand h1 {
+    margin: 0;
+    font-size: 1.02rem;
+    font-weight: 800;
+    color: #fff;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .brand p { margin: 0; font-size: 0.76rem; color: #94a3b8; }
+  .header-actions { display: flex; align-items: center; gap: 8px; }
+  .header-pill {
+    display: inline-flex; align-items: center; gap: 7px;
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.12);
+    color: #e2e8f0;
+    padding: 6px 11px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 700;
+  }
+  .header-pill .dot { width: 8px; height: 8px; border-radius: 50%; background: #10b981; }
+  .theme-btn {
+    appearance: none;
+    background: rgba(255,255,255,0.09);
+    border: 1px solid rgba(255,255,255,0.16);
+    color: #f8fafc;
+    padding: 6px 11px;
+    border-radius: 999px;
+    font-family: inherit;
+    font-size: 0.78rem;
+    font-weight: 700;
+    display: inline-flex; align-items: center; gap: 6px;
+    cursor: pointer;
+  }
+  .theme-btn:hover { background: rgba(255,255,255,0.16); }
+
+  /* Nav */
+  .nav-wrap {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 66px;
+    z-index: 45;
+  }
+  .nav-bar {
+    max-width: 1180px;
+    margin: 0 auto;
+    display: flex;
+    gap: 5px;
+    padding: 7px 12px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .nav-bar::-webkit-scrollbar { display: none; }
+  .nav-btn {
+    appearance: none;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--muted);
+    padding: 8px 13px;
+    border-radius: 10px;
+    font-family: inherit;
+    font-size: 0.86rem;
+    font-weight: 700;
+    display: inline-flex; align-items: center; gap: 6px;
+    cursor: pointer;
+    white-space: nowrap;
+    flex-shrink: 0;
+    transition: background 0.15s, color 0.15s, border-color 0.15s;
+  }
+  .nav-btn:hover { background: var(--surface-2); color: var(--text); }
+  .nav-btn.active {
+    background: var(--emerald);
+    color: #fff;
+  }
+  .nav-btn svg { width: 16px; height: 16px; flex-shrink: 0; }
+  .nav-badge {
+    background: var(--amber);
+    color: #0b1120;
+    font-size: 0.68rem;
+    padding: 1px 6px;
+    border-radius: 999px;
+    font-weight: 800;
+  }
+  .nav-btn.active .nav-badge { background: #fff; color: #0b1120; }
+
+  /* Container */
+  .container {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 18px 14px 56px;
+  }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; animation: fadeIn 0.2s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* Surfaces & Grids */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px;
+    box-shadow: var(--shadow);
+    margin-bottom: 14px;
+  }
+  .section-title {
+    margin: 0 0 6px;
+    font-size: 1.12rem;
+    font-weight: 800;
+    color: var(--text);
+    display: flex; align-items: center; gap: 8px;
+  }
+  .section-sub { margin: 0 0 14px; font-size: 0.86rem; color: var(--muted); }
+  .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+  @media (max-width: 900px) {
+    .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 620px) {
+    .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+    .nav-wrap { top: 64px; }
+    .brand h1 { font-size: 0.94rem; }
+  }
+
+  /* Hero */
+  .hero-panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-right: 5px solid var(--emerald);
+    border-radius: var(--radius);
+    padding: 18px;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    box-shadow: var(--shadow);
+  }
+  .hero-panel h2 { margin: 0 0 6px; font-size: 1.18rem; color: var(--text); }
+  .hero-panel p { margin: 0; font-size: 0.86rem; color: var(--muted); max-width: 640px; }
+  .ring-box {
+    display: flex; align-items: center; gap: 14px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    padding: 11px 15px;
+    border-radius: 12px;
+  }
+  .ring-wrap { position: relative; width: 66px; height: 66px; flex-shrink: 0; }
+  .ring-label {
+    position: absolute; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.9rem; font-weight: 800; color: var(--text);
+  }
+
+  /* Buttons & Inputs */
+  .toolbar { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; align-items: center; }
+  .input, .select {
+    font-family: inherit;
+    font-size: 1rem;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--surface-3);
+    color: var(--text);
+    outline: none;
+  }
+  .input::placeholder { color: var(--muted); }
+  .input:focus, .select:focus { border-color: var(--emerald); }
+  .search-input { flex: 1 1 230px; min-width: 190px; }
+
+  .btn {
+    appearance: none;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 0.85rem;
+    font-weight: 700;
+    padding: 9px 14px;
+    border-radius: 10px;
+    cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    transition: opacity 0.15s, background 0.15s, border-color 0.15s;
+  }
+  .btn:hover { border-color: var(--emerald); }
+  .btn-primary { background: var(--emerald); border-color: var(--emerald); color: #fff; }
+  .btn-primary:hover { opacity: 0.92; }
+  .btn-blue { background: var(--blue-dim); border-color: var(--blue); color: var(--blue-text); }
+  .btn-amber { background: var(--amber-dim); border-color: var(--amber); color: var(--amber-text); }
+  .btn-danger { background: var(--red-dim); border-color: var(--red); color: var(--red-text); }
+  .btn-sm { padding: 6px 11px; font-size: 0.8rem; }
+
+  .chip-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+  .chip {
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text-soft);
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-family: inherit;
+    font-size: 0.8rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .chip.active { background: var(--emerald); color: #fff; border-color: var(--emerald); }
+
+  /* Pills */
+  .pill {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 0.73rem;
+    font-weight: 800;
+    white-space: nowrap;
+  }
+  .pill-emerald { background: var(--emerald-dim); color: var(--emerald-text); }
+  .pill-amber { background: var(--amber-dim); color: var(--amber-text); }
+  .pill-red { background: var(--red-dim); color: var(--red-text); }
+  .pill-blue { background: var(--blue-dim); color: var(--blue-text); }
+  .pill-slate { background: var(--surface-2); color: var(--text-soft); border: 1px solid var(--border); }
+
+  /* Banners */
+  .banner {
+    padding: 12px 14px;
+    border-radius: 12px;
+    font-size: 0.85rem;
+    margin-bottom: 14px;
+    border-right: 4px solid var(--emerald);
+    background: var(--emerald-dim);
+    color: var(--emerald-text);
+  }
+  .banner-amber {
+    border-right-color: var(--amber);
+    background: var(--amber-dim);
+    color: var(--amber-text);
+  }
+
+  /* Lesson Modules */
+  .module-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    margin-bottom: 12px;
+    overflow: hidden;
+    box-shadow: var(--shadow);
+  }
+  .module-head {
+    width: 100%;
+    border: 0;
+    background: var(--surface);
+    padding: 14px 16px;
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 12px;
+    cursor: pointer;
+    text-align: right;
+    font-family: inherit;
+  }
+  .module-head:hover { background: var(--surface-2); }
+  .module-title-group { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .module-num {
+    width: 36px; height: 36px;
+    border-radius: 10px;
+    background: var(--emerald-dim);
+    color: var(--emerald-text);
+    font-weight: 800;
+    font-size: 0.94rem;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .module-num.done { background: var(--emerald); color: #fff; }
+  .module-title { font-size: 0.96rem; font-weight: 800; color: var(--text); }
+  .module-goal { font-size: 0.8rem; color: var(--muted); }
+  .module-meta { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+  .chev { transition: transform 0.2s; color: var(--muted); }
+  .module-card.open .chev { transform: rotate(180deg); }
+  .module-body {
+    display: none;
+    padding: 14px 16px 18px;
+    border-top: 1px solid var(--border);
+    background: var(--surface-3);
+  }
+  .module-card.open .module-body { display: block; }
+
+  .lesson-brief {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px;
+    margin-bottom: 12px;
+  }
+  .lesson-brief h4 {
+    margin: 0 0 8px;
+    font-size: 0.9rem;
+    color: var(--emerald-text);
+    display: flex; align-items: center; gap: 6px;
+  }
+  .lesson-brief ul {
+    margin: 0;
+    padding-right: 18px;
+    font-size: 0.86rem;
+    color: var(--text-soft);
+  }
+  .lesson-brief li { margin-bottom: 6px; }
+  .lesson-brief li strong { color: var(--text); }
+
+  .checklist { display: grid; gap: 8px; margin-top: 10px; }
+  .check-item {
+    display: flex; align-items: flex-start; gap: 10px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 12px;
+    cursor: pointer;
+    font-size: 0.86rem;
+    color: var(--text-soft);
+  }
+  .check-item input[type="checkbox"] {
+    width: 18px; height: 18px; margin-top: 2px;
+    accent-color: var(--emerald);
+    flex-shrink: 0; cursor: pointer;
+  }
+  .check-item.checked span { text-decoration: line-through; color: var(--muted); }
+
+  .module-tip {
+    margin-top: 12px;
+    padding: 10px 13px;
+    border-radius: 10px;
+    background: var(--amber-dim);
+    color: var(--amber-text);
+    font-size: 0.83rem;
+    border-right: 4px solid var(--amber);
+  }
+
+  /* Table */
+  .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); }
+  table { width: 100%; border-collapse: collapse; font-size: 0.86rem; min-width: 650px; }
+  th {
+    background: var(--surface-2);
+    color: var(--text);
+    font-weight: 800;
+    text-align: right;
+    padding: 11px 12px;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+  td {
+    padding: 11px 12px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+    color: var(--text-soft);
+  }
+  tr:last-child td { border-bottom: 0; }
+  tr:hover td { background: var(--surface-2); }
+  .code-tag {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    direction: ltr;
+    display: inline-block;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    color: var(--blue-text);
+    padding: 2px 7px;
+    border-radius: 6px;
+    font-weight: 800;
+    font-size: 0.79rem;
+  }
+
+  /* Library Cards */
+  .lib-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 15px;
+    display: flex; flex-direction: column; justify-content: space-between;
+    gap: 10px;
+    box-shadow: var(--shadow);
+  }
+  .lib-card h3 { margin: 0; font-size: 0.95rem; color: var(--text); }
+  .lib-meta { font-size: 0.78rem; color: var(--muted); margin: 3px 0 0; }
+  .lib-summary { font-size: 0.84rem; color: var(--text-soft); margin: 0; }
+
+  /* MCQ Exam */
+  .exam-header {
+    display: flex; justify-content: space-between; align-items: center;
+    flex-wrap: wrap; gap: 10px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 14px;
+    margin-bottom: 14px;
+  }
+  .mcq-option {
+    width: 100%;
+    text-align: right;
+    font-family: inherit;
+    font-size: 0.9rem;
+    padding: 12px 14px;
+    border-radius: 11px;
+    border: 1px solid var(--border);
+    background: var(--surface-3);
+    color: var(--text);
+    cursor: pointer;
+    display: flex; align-items: flex-start; gap: 10px;
+    margin-bottom: 8px;
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .mcq-option:hover:not(:disabled) { border-color: var(--emerald); background: var(--surface-2); }
+  .mcq-option:disabled { cursor: default; }
+  .mcq-option.correct { border-color: var(--emerald); background: var(--emerald-dim); color: var(--emerald-text); font-weight: 700; }
+  .mcq-option.wrong { border-color: var(--red); background: var(--red-dim); color: var(--red-text); }
+  .opt-letter {
+    width: 24px; height: 24px;
+    border-radius: 6px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 0.78rem; font-weight: 800; flex-shrink: 0;
+  }
+  .mcq-explain {
+    display: none;
+    margin-top: 12px;
+    padding: 13px 14px;
+    border-radius: 10px;
+    background: var(--blue-dim);
+    border-right: 4px solid var(--blue);
+    color: var(--blue-text);
+    font-size: 0.87rem;
+  }
+  .mcq-explain.show { display: block; }
+
+  /* Interview */
+  .timer-box {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 12px; flex-wrap: wrap;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-right: 5px solid var(--blue);
+    padding: 14px 16px;
+    border-radius: var(--radius);
+    margin-bottom: 14px;
+  }
+  .timer-display {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 1.75rem;
+    font-weight: 800;
+    color: var(--blue-text);
+    direction: ltr;
+  }
+  .q-text { font-size: 1.05rem; font-weight: 800; color: var(--text); margin: 10px 0 14px; }
+  .answer-box {
+    display: none;
+    background: var(--emerald-dim);
+    border-right: 4px solid var(--emerald);
+    border-radius: 10px;
+    padding: 14px;
+    margin-top: 12px;
+    font-size: 0.89rem;
+    color: var(--emerald-text);
+  }
+  .answer-box.show { display: block; }
+
+  /* KPI & Charts */
+  .kpi {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 15px;
+    box-shadow: var(--shadow);
+  }
+  .kpi-label { font-size: 0.78rem; color: var(--muted); font-weight: 700; }
+  .kpi-val { font-size: 1.48rem; font-weight: 800; color: var(--text); margin: 4px 0 2px; }
+  .kpi-sub { font-size: 0.77rem; color: var(--emerald-text); font-weight: 700; }
+  .kpi-sub.warn { color: var(--amber-text); }
+
+  .bar-row { margin-bottom: 10px; }
+  .bar-label { display: flex; justify-content: space-between; font-size: 0.83rem; font-weight: 700; color: var(--text-soft); margin-bottom: 4px; }
+  .bar-track { height: 11px; background: var(--surface-3); border-radius: 999px; overflow: hidden; border: 1px solid var(--border); }
+  .bar-fill { height: 100%; background: var(--emerald); border-radius: 999px; }
+  .bar-fill.blue { background: var(--blue); }
+  .bar-fill.amber { background: var(--amber); }
+
+  .field label { display: block; font-size: 0.82rem; font-weight: 700; color: var(--text-soft); margin-bottom: 5px; }
+  .field .input { width: 100%; }
+  .calc-result {
+    background: var(--surface-3);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px;
+    text-align: center;
+  }
+  .calc-result .big { font-size: 1.4rem; font-weight: 800; color: var(--emerald-text); }
+  .calc-result .lbl { font-size: 0.78rem; color: var(--muted); }
+
+  /* Conflicts */
+  .conflict-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-right: 5px solid var(--amber);
+    border-radius: var(--radius);
+    padding: 16px;
+    margin-bottom: 12px;
+  }
+  .conflict-card.high { border-right-color: var(--red); }
+  .conflict-card h3 { margin: 6px 0 8px; font-size: 0.96rem; color: var(--text); }
+  .conflict-compare { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 10px 0; }
+  @media (max-width: 620px) { .conflict-compare { grid-template-columns: 1fr; } }
+  .conflict-side {
+    background: var(--surface-3);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 0.84rem;
+    color: var(--text-soft);
+  }
+  .conflict-stance {
+    background: var(--emerald-dim);
+    color: var(--emerald-text);
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 0.83rem;
+    font-weight: 700;
+  }
+
+  /* Modal */
+  .modal-backdrop {
+    display: none;
+    position: fixed; inset: 0;
+    background: rgba(2, 6, 23, 0.72);
+    z-index: 120;
+    padding: 16px;
+    align-items: center; justify-content: center;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    max-width: 720px;
+    width: 100%;
+    max-height: 86vh;
+    overflow-y: auto;
+    padding: 20px;
+    box-shadow: 0 24px 60px rgba(0,0,0,0.55);
+  }
+  .modal-head {
+    display: flex; justify-content: space-between; align-items: flex-start;
+    gap: 12px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 12px;
+    margin-bottom: 14px;
+  }
+  .modal-head h3 { margin: 0; font-size: 1.04rem; color: var(--text); }
+  .modal-close {
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    width: 34px; height: 34px;
+    border-radius: 8px;
+    font-size: 1.2rem;
+    cursor: pointer; flex-shrink: 0;
+  }
+  .modal-list { padding-right: 18px; margin: 8px 0; font-size: 0.89rem; color: var(--text-soft); }
+  .modal-list li { margin-bottom: 7px; }
+
+  .toast {
+    position: fixed; bottom: 20px; left: 50%;
+    transform: translateX(-50%);
+    background: var(--emerald); color: #fff;
+    padding: 10px 18px; border-radius: 999px;
+    font-size: 0.83rem; font-weight: 700;
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.2s; z-index: 200;
+  }
+  .toast.show { opacity: 1; }
+  .empty-state { text-align: center; padding: 26px 14px; color: var(--muted); font-size: 0.9rem; }
+  .foot-note { text-align: center; font-size: 0.77rem; color: var(--muted); margin-top: 26px; }
+</style>
+</head>
+<body>
+
+<header class="app-header">
+  <div class="header-inner">
+    <div class="brand">
+      <div class="brand-icon" aria-hidden="true">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z"/>
+          <path d="M8 13h8"/><path d="M8 17h5"/>
+        </svg>
+      </div>
+      <div>
+        <h1>المنظومة الشاملة لتدريب رئيس مصلحة حفظ الأرشيف</h1>
+        <p>وزارة العدل • المديرية الإقليمية سطات • دروس، مراجع، اختبارات، ومحاكاة</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <div class="header-pill">
+        <span class="dot"></span>
+        <span id="headerProgressText">التقدم: 0%</span>
+      </div>
+      <button type="button" class="theme-btn" id="themeToggleBtn" aria-label="تبديل الوضع الليلي والنهاري">
+        <span id="themeIcon">☀️</span>
+        <span id="themeLabel">نهاري</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<nav class="nav-wrap" aria-label="الأقسام الرئيسية">
+  <div class="nav-bar" id="navBar">
+    <button class="nav-btn active" data-tab="lessons" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+      الدروس
+    </button>
+    <button class="nav-btn" data-tab="schedules" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+      الجداول
+    </button>
+    <button class="nav-btn" data-tab="library" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+      المراجع
+    </button>
+    <button class="nav-btn" data-tab="exams" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+      الاختبارات <span class="nav-badge" id="examNavBadge">24</span>
+    </button>
+    <button class="nav-btn" data-tab="interview" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+      المقابلة
+    </button>
+    <button class="nav-btn" data-tab="stats" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+      الأرقام
+    </button>
+    <button class="nav-btn" data-tab="conflicts" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+      التعارضات <span class="nav-badge">4</span>
+    </button>
+  </div>
+</nav>
+
+<main class="container">
+
+  <!-- TAB 1: DEEP LESSONS -->
+  <section id="tab-lessons" class="tab-panel active">
+    <div class="hero-panel">
+      <div>
+        <h2>الدروس المعمّقة الثمانية — من التأسيس القانوني إلى قيادة المصلحة</h2>
+        <p>كل وحدة تجمع الشرح المركّز بالمواد القانونية، والمهام الميدانية لمصلحة حفظ الأرشيف بالمديرية الإقليمية، والمعايير الدولية (ISO 15489 / ISAD(G) / ISO 11799)، وقائمة تحقق لتتبع جاهزيتك.</p>
+        <div style="margin-top:12px; display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn btn-primary btn-sm" id="expandAllModulesBtn" type="button">فتح كل الدروس</button>
+          <button class="btn btn-sm" id="collapseAllModulesBtn" type="button">طيّ الكل</button>
+          <button class="btn btn-danger btn-sm" id="resetProgressBtn" type="button">تصفير التقدم</button>
+        </div>
+      </div>
+      <div class="ring-box">
+        <div class="ring-wrap">
+          <svg width="66" height="66" viewBox="0 0 66 66">
+            <circle cx="33" cy="33" r="27" fill="none" stroke="rgba(148,163,184,0.22)" stroke-width="6"/>
+            <circle id="progressRingCircle" cx="33" cy="33" r="27" fill="none" stroke="#10b981" stroke-width="6"
+              stroke-linecap="round" stroke-dasharray="169.65" stroke-dashoffset="169.65"
+              transform="rotate(-90 33 33)"/>
+          </svg>
+          <div class="ring-label" id="progressRingLabel">0%</div>
+        </div>
+        <div>
+          <div style="font-weight:800; font-size:0.92rem;" id="progressCountText">0 / 0 محور</div>
+          <div style="font-size:0.77rem; color:var(--muted);" id="bestExamSummary">أفضل اختبار: —</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="toolbar">
+      <input type="text" id="lessonSearch" class="input search-input" placeholder="ابحث داخل الدروس (مثال: المادة 46، ISO 11799، الإتلاف، بني ملال، سطات)...">
+    </div>
+
+    <div id="modulesContainer"></div>
+    <div id="lessonsEmpty" class="empty-state" style="display:none;">لا توجد وحدة مطابقة لكلمة البحث.</div>
+  </section>
+
+  <!-- TAB 2: SCHEDULES -->
+  <section id="tab-schedules" class="tab-panel">
+    <div class="card">
+      <h2 class="section-title">محرك البحث في جدولي الحفظ 300.22 و301.22</h2>
+      <p class="section-sub">ابحث بالرمز أو بنوع الوثيقة أو المرجع القانوني. مبني على الملاحق الرسمية المنشورة بالجريدة الرسمية 7103 (27 يونيو 2022).</p>
+
+      <div class="banner">
+        <strong>القاعدة التاريخية الإلزامية (1956 – 1961):</strong> تُحوَّل جميع وثائق الأرشيف المنتَجة بين <strong>1956 و1961</strong> مباشرة إلى مؤسسة <strong>أرشيف المغرب</strong> في كل من القرار المشترك 300.22 وقرار وزير العدل 301.22.
+      </div>
+
+      <div class="chip-row" id="schedQuickChips">
+        <button class="chip" data-quick="" type="button">الكل</button>
+        <button class="chip" data-quick="العدول" type="button">العدول والأسرة</button>
+        <button class="chip" data-quick="السجل التجاري" type="button">السجل التجاري</button>
+        <button class="chip" data-quick="62.99" type="button">الميزانية (62.99)</button>
+        <button class="chip" data-quick="914" type="button">سلسلة الأرشيف 9000</button>
+        <button class="chip" data-quick="الموظفين" type="button">ملفات الموظفين</button>
+      </div>
+
+      <div class="toolbar">
+        <input type="text" id="schedSearch" class="input search-input" placeholder="ابحث بالرمز (213.15، 5410، 9143) أو الوثيقة...">
+        <select id="schedDecision" class="select" aria-label="تصفية حسب القرار">
+          <option value="all">كل القرارات</option>
+          <option value="300.22">300.22 (القضائي)</option>
+          <option value="301.22">301.22 (الإداري)</option>
+        </select>
+        <select id="schedFate" class="select" aria-label="تصفية حسب المآل">
+          <option value="all">كل المآلات</option>
+          <option value="دائم">حفظ دائم</option>
+          <option value="فرز">فرز / انتقاء</option>
+          <option value="مؤقت">مدة محددة / إتلاف</option>
+        </select>
+      </div>
+
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; font-size:0.83rem; color:var(--muted);">
+        <span id="schedCount">عرض 0 سجل</span>
+        <button class="btn btn-sm" id="schedResetBtn" type="button">مسح البحث</button>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>الرمز</th>
+              <th>القرار</th>
+              <th>السلسلة / نوع الوثيقة</th>
+              <th>العادي / الوسيط</th>
+              <th>المآل النهائي</th>
+              <th>ملاحظة مرجعية</th>
+            </tr>
+          </thead>
+          <tbody id="schedTableBody"></tbody>
+        </table>
+      </div>
+      <div id="schedEmpty" class="empty-state" style="display:none;">لا توجد نتائج مطابقة.</div>
+    </div>
+  </section>
+
+  <!-- TAB 3: LIBRARY -->
+  <section id="tab-library" class="tab-panel">
+    <div class="card">
+      <h2 class="section-title">مكتبة المراجع القانونية والدوريات والمعايير التقنية</h2>
+      <p class="section-sub">تغطي القوانين والمراسيم والقرارات القطاعية والدوريات المرفقة والمعايير الدولية للأرشفة (ISO 15489 / ISAD(G) / ISO 11799). اضغط على أي بطاقة لعرض المواد والتفاصيل.</p>
+      <div class="toolbar">
+        <input type="text" id="libSearch" class="input search-input" placeholder="ابحث في المراجع (مثال: 69.99، المادة 3، ISO 11799، 2/2024)...">
+      </div>
+      <div class="chip-row" id="libFilterChips">
+        <button class="chip active" data-cat="all" type="button">الكل</button>
+        <button class="chip" data-cat="تشريع ومراسيم" type="button">تشريع ومراسيم</button>
+        <button class="chip" data-cat="حكامة العدل" type="button">حكامة العدل</button>
+        <button class="chip" data-cat="دوريات ومناشير" type="button">دوريات ومناشير</button>
+        <button class="chip" data-cat="معايير تقنية" type="button">معايير تقنية</button>
+      </div>
+      <div class="grid-3" id="libraryGrid"></div>
+      <div id="libEmpty" class="empty-state" style="display:none;">لا يوجد مرجع مطابق.</div>
+    </div>
+  </section>
+
+  <!-- TAB 4: INTERACTIVE MCQ EXAMS -->
+  <section id="tab-exams" class="tab-panel">
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:10px;">
+        <div>
+          <h2 class="section-title" style="margin:0;">بنك الاختبارات التفاعلية (QCM) مع التعليل القانوني</h2>
+          <p class="section-sub" style="margin:4px 0 0;">اختبر ضبطك الدقيق للمواد والأرقام والمساطر والمعايير التقنية قبل الامتحان.</p>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn btn-amber btn-sm" id="reviewWrongBtn" type="button">مراجعة الأخطاء (0)</button>
+          <button class="btn btn-primary btn-sm" id="restartExamBtn" type="button">إعادة الاختبار</button>
+        </div>
+      </div>
+
+      <div class="chip-row" id="examCatChips">
+        <button class="chip active" data-ecat="all" type="button">اختبار شامل (24)</button>
+        <button class="chip" data-ecat="القانون 69.99" type="button">القانون 69.99</button>
+        <button class="chip" data-ecat="المراسيم والمساطر" type="button">المراسيم والمساطر</button>
+        <button class="chip" data-ecat="300.22 و301.22" type="button">300.22 و301.22</button>
+        <button class="chip" data-ecat="الحكامة والأرقام" type="button">الحكامة والأرقام</button>
+        <button class="chip" data-ecat="المعايير التقنية" type="button">المعايير التقنية</button>
+      </div>
+
+      <div class="exam-header">
+        <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+          <span class="pill pill-blue" id="examIndexPill">سؤال 1 / 24</span>
+          <span class="pill pill-slate" id="examCatPill">—</span>
+        </div>
+        <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap; font-size:0.84rem; font-weight:700;">
+          <span style="color:var(--emerald-text);" id="examScoreLive">صحيح: 0</span>
+          <span style="color:var(--red-text);" id="examWrongLive">خطأ: 0</span>
+          <span style="color:var(--muted);" id="examBestLive">أفضل نتيجة: —</span>
+        </div>
+      </div>
+
+      <div id="examQuestionArea">
+        <div class="q-text" id="examQText">—</div>
+        <div id="examOptionsWrap"></div>
+        <div class="mcq-explain" id="examExplainBox"></div>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-top:16px; padding-top:12px; border-top:1px solid var(--border); gap:8px; flex-wrap:wrap;">
+          <button class="btn btn-sm" id="examPrevBtn" type="button">→ السابق</button>
+          <span style="font-size:0.82rem; color:var(--muted);" id="examAnsweredNote">اختر إجابة لعرض التعليل المرجعي</span>
+          <button class="btn btn-primary btn-sm" id="examNextBtn" type="button">التالي ←</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 5: ORAL INTERVIEW SIMULATOR -->
+  <section id="tab-interview" class="tab-panel">
+    <div class="timer-box">
+      <div>
+        <div style="font-size:0.79rem; color:var(--muted);">مؤقّت العرض الشفوي / الإجابة أمام اللجنة</div>
+        <div class="timer-display" id="timerDisplay">05:00</div>
+      </div>
+      <div style="display:flex; gap:7px; flex-wrap:wrap;">
+        <button class="btn btn-primary btn-sm" id="timerStartBtn" type="button">ابدأ</button>
+        <button class="btn btn-sm" id="timerPauseBtn" type="button">إيقاف</button>
+        <button class="btn btn-blue btn-sm" id="timer5mBtn" type="button">5 د (عرض)</button>
+        <button class="btn btn-amber btn-sm" id="timer2mBtn" type="button">2 د (سؤال)</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:8px;">
+        <h3 class="section-title" style="margin:0;">خريطة عرض 5 دقائق (مشروع 100 يوم — سطات)</h3>
+        <button class="btn btn-sm" id="togglePitchBtn" type="button">إظهار / إخفاء</button>
+      </div>
+      <div id="pitchGuide" style="display:none; margin-top:10px;">
+        <div class="grid-4">
+          <div class="kpi">
+            <div class="kpi-label">الدقيقة 1: الهوية والتموقع</div>
+            <div style="font-size:0.83rem; color:var(--text-soft); margin-top:4px;">التمييز القانوني للمديرية الإقليمية (م.46 من 2.17.618 + م.3 من قرار المصالح اللاممركزة) وربط المصلحة بمستودعات الحفظ.</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">الدقيقة 2: التشخيص بالأرقام</div>
+            <div style="font-size:0.83rem; color:var(--text-soft); margin-top:4px;">استحضار تقرير المجلس الأعلى للحسابات (اكتظاظ المراكز كبني ملال، 6/1809 اتفاقيات) وواقع موارد سطات (24 موظفاً، 66,060 م²).</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">الدقيقتان 3–4: خطة 100 يوم</div>
+            <div style="font-size:0.83rem; color:var(--text-soft); margin-top:4px;">جرد المخاطر -> تفعيل لجان المحاكم (مرتين/سنة) -> الفرز والإتلاف المؤشّر عليه (300.22/301.22 ومنشور 2/2024) -> مطابقة الصناديق.</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">الدقيقة 5: المؤشرات والحكامة</div>
+            <div style="font-size:0.83rem; color:var(--text-soft); margin-top:4px;">لوحة قيادة شهرية (الأمتار الخطية المعالَجة، زمن الاسترجاع، شروط ISO 11799) مع التزام صارم بالمسؤولية الجنائية (م.35 من 69.99).</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:10px;">
+        <h2 class="section-title" style="margin:0;">محاكي الأسئلة الشفوية والنوازل الميدانية</h2>
+        <span class="pill pill-emerald" id="interviewMasteryBadge">مُتقَن: 0 / 0</span>
+      </div>
+      <div class="chip-row" id="qCatChips">
+        <button class="chip active" data-qcat="all" type="button">الكل</button>
+        <button class="chip" data-qcat="الحكامة والمديرية" type="button">الحكامة والمديرية</button>
+        <button class="chip" data-qcat="القانون 69.99 والزجر" type="button">القانون 69.99 والزجر</button>
+        <button class="chip" data-qcat="المساطر والقراران" type="button">المساطر والقراران</button>
+        <button class="chip" data-qcat="الأرقام والمراكز" type="button">الأرقام والمراكز</button>
+        <button class="chip" data-qcat="نوازل وقيادة" type="button">نوازل وقيادة</button>
+      </div>
+
+      <div style="background:var(--surface-3); border:1px solid var(--border); border-radius:12px; padding:16px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+          <span class="pill pill-blue" id="qCategoryBadge">—</span>
+          <span style="font-size:0.82rem; color:var(--muted);" id="qIndexLabel">سؤال 1 / 1</span>
+        </div>
+        <div class="q-text" id="qText">—</div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn btn-blue btn-sm" id="toggleAnswerBtn" type="button">إظهار الإجابة النموذجية</button>
+          <button class="btn btn-primary btn-sm" id="markMasteredBtn" type="button">أتقنتُ الإجابة</button>
+          <button class="btn btn-amber btn-sm" id="markReviewBtn" type="button">تحتاج مراجعة</button>
+        </div>
+        <div class="answer-box" id="answerBox">
+          <div style="font-weight:800; margin-bottom:6px;">عناصر الإجابة النموذجية:</div>
+          <div id="qAnswerText"></div>
+        </div>
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:16px; padding-top:12px; border-top:1px solid var(--border); flex-wrap:wrap;">
+          <button class="btn btn-sm" id="prevQBtn" type="button">→ السابق</button>
+          <button class="btn btn-amber btn-sm" id="randomQBtn" type="button">سؤال عشوائي</button>
+          <button class="btn btn-sm" id="nextQBtn" type="button">التالي ←</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 6: STATS, CRAs & CALCULATOR -->
+  <section id="tab-stats" class="tab-panel">
+    <div class="grid-4" style="margin-bottom:14px;">
+      <div class="kpi">
+        <div class="kpi-label">مشاريع البناء والتأهيل (منذ 2013)</div>
+        <div class="kpi-val">+69 مشروعاً</div>
+        <div class="kpi-sub">بقيمة ~3.2 مليار درهم</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">محاكم دون مكاتب واجهة</div>
+        <div class="kpi-val">42%</div>
+        <div class="kpi-sub warn">110 / 260 محكمة (يناير 2024)</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">اتفاقيات-إطار مع أرشيف المغرب</div>
+        <div class="kpi-val">6 / 1,809</div>
+        <div class="kpi-sub warn">هيئة عمومية (تقرير 2023–2024)</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">إتلاف المجلس الأعلى للحسابات</div>
+        <div class="kpi-val">73,890 كلغ</div>
+        <div class="kpi-sub">3,481 حساباً • 34,971 حزمة</div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h3 class="section-title">الخريطة القضائية (نهاية 2023)</h3>
+        <p class="section-sub">تقرير المجلس الأعلى للحسابات 2023–2024 (ج.ر 7360 مكرر، 13 دجنبر 2024)</p>
+        <div id="judicialChart"></div>
+      </div>
+      <div class="card">
+        <h3 class="section-title">حكامة مؤسسة أرشيف المغرب</h3>
+        <p class="section-sub">ميزانية: 23–24 مليون درهم (2018–2023) • 49 موظفاً سنة 2023</p>
+        <div id="amChart"></div>
+        <div class="banner banner-amber" style="margin-top:12px; margin-bottom:0;">
+          <strong>المجلس الوطني للأرشيف:</strong> انعقد <strong>مرتين فقط</strong> منذ 2017 (4 دجنبر 2019 و13 دجنبر 2023) خلافاً للانعقاد السنوي الإلزامي.
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h3 class="section-title">خريطة مراكز الحفظ الجهوية (CRAs)</h3>
+        <p class="section-sub">ملحق القرار 300.22 وتقرير المجلس الأعلى للحسابات 2023–2024</p>
+        <div style="display:grid; gap:8px; font-size:0.85rem;">
+          <div style="display:flex; justify-content:space-between; align-items:center; padding:8px 10px; background:var(--surface-3); border:1px solid var(--border); border-radius:9px;">
+            <span><strong>مراكش، مكناس، طنجة، الجديدة، زايو</strong></span>
+            <span class="pill pill-emerald">قائمة (ملحق 300.22)</span>
+          </div>
+          <div style="display:flex; justify-content:space-between; align-items:center; padding:8px 10px; background:var(--surface-3); border:1px solid var(--border); border-radius:9px;">
+            <span><strong>العيون</strong></span>
+            <span class="pill pill-emerald">شغّل في 2022</span>
+          </div>
+          <div style="display:flex; justify-content:space-between; align-items:center; padding:8px 10px; background:var(--surface-3); border:1px solid var(--border); border-radius:9px;">
+            <span><strong>سلا</strong></span>
+            <span class="pill pill-emerald">مبني (تقرير الحسابات)</span>
+          </div>
+          <div style="display:flex; justify-content:space-between; align-items:center; padding:8px 10px; background:var(--surface-3); border:1px solid var(--border); border-radius:9px;">
+            <span><strong>أكادير</strong></span>
+            <span class="pill pill-blue">مبرمج (ملحق 300.22)</span>
+          </div>
+          <div style="display:flex; justify-content:space-between; align-items:center; padding:8px 10px; background:var(--amber-dim); border:1px solid var(--amber); border-radius:9px;">
+            <span><strong>بني ملال</strong></span>
+            <span class="pill pill-amber">تجاوز الطاقة الاستيعابية</span>
+          </div>
+          <div style="display:flex; justify-content:space-between; align-items:center; padding:8px 10px; background:var(--surface-3); border:1px solid var(--border); border-radius:9px;">
+            <span><strong>تيزنيت</strong> (رسم عقاري 31/5161)</span>
+            <span class="pill pill-slate">استعمال مؤقت للأرشيف</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 class="section-title">المديرية الإقليمية سطات ومعايير ISO 11799</h3>
+        <p class="section-sub">معطيات تشخيص سطات + ضوابط الحفظ الفيزيائي للمستودعات الورقية</p>
+        <div class="grid-2" style="margin-bottom:12px;">
+          <div class="calc-result"><div class="big" style="color:var(--blue-text);">24</div><div class="lbl">موظفاً بالمديرية</div></div>
+          <div class="calc-result"><div class="big" style="color:var(--blue-text);">66,060 م²</div><div class="lbl">الرصيد العقاري</div></div>
+          <div class="calc-result"><div class="big">17 / 36</div><div class="lbl">سيارات مصلحة / دراجات</div></div>
+          <div class="calc-result"><div class="big" style="color:var(--amber-text);">18°C | 50%</div><div class="lbl">حرارة ورطوبة ISO 11799</div></div>
+        </div>
+        <div style="font-size:0.83rem; color:var(--text-soft); background:var(--surface-3); border:1px solid var(--border); padding:10px 12px; border-radius:10px;">
+          <strong>معايير الحفظ المادي (NM ISO 11799):</strong> حرارة مستقرة حول 18° مئوية، رطوبة نسبية 45%–55%، عزل عن أشعة الشمس المباشرة، رفوف معدنية مقاومة للصدأ، وفصل فضاء التخزين عن الاستقبال والعمل.
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 class="section-title">حاسبة الأمتار الخطية والطاقة الاستيعابية للمستودع</h3>
+      <p class="section-sub">أداة تخطيطية عملية لتقدير احتياجات الترفيف والتحويل في مشروعك الميداني.</p>
+      <div class="grid-4" style="margin-bottom:14px;">
+        <div class="field">
+          <label for="calcBoxes">عدد علب الأرشيف</label>
+          <input type="number" id="calcBoxes" class="input" value="1200" min="0" step="10">
+        </div>
+        <div class="field">
+          <label for="calcWidth">عرض العلبة (سم)</label>
+          <input type="number" id="calcWidth" class="input" value="10" min="1" step="0.5">
+        </div>
+        <div class="field">
+          <label for="calcShelfLen">طول الرف الواحد (متر)</label>
+          <input type="number" id="calcShelfLen" class="input" value="1" min="0.5" step="0.1">
+        </div>
+        <div class="field">
+          <label for="calcShelvesPerBay">عدد الرفوف بالخزانة</label>
+          <input type="number" id="calcShelvesPerBay" class="input" value="6" min="1" step="1">
+        </div>
+      </div>
+      <div class="grid-3">
+        <div class="calc-result">
+          <div class="big" id="resLinearMeters">120.0 م.خ</div>
+          <div class="lbl">إجمالي الأمتار الخطية</div>
+        </div>
+        <div class="calc-result">
+          <div class="big" id="resBays" style="color:var(--blue-text);">20 خزانة</div>
+          <div class="lbl">الخزانات المطلوبة</div>
+        </div>
+        <div class="calc-result">
+          <div class="big" id="resBoxesPerBay" style="color:var(--amber-text);">60 علبة</div>
+          <div class="lbl">سعة الخزانة الواحدة</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 7: CONFLICTS REGISTER -->
+  <section id="tab-conflicts" class="tab-panel">
+    <div class="card">
+      <h2 class="section-title">سجل التعارضات والتحقق المرجعي</h2>
+      <p class="section-sub">تُبرز هذه المساحة النقاط المتضاربة أو غير الموثقة بالكامل لضمان دقة استشهاداتك أمام اللجنة.</p>
+      <div id="conflictsContainer"></div>
+    </div>
+  </section>
+
+  <p class="foot-note">المنظومة الشاملة لتدريب رئيس مصلحة حفظ الأرشيف • تعمل محلياً دون إنترنت • تُحفظ بيانات التقدم والاختبارات في متصفحك.</p>
+</main>
+
+<!-- Modal -->
+<div class="modal-backdrop" id="modalBackdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal">
+    <div class="modal-head">
+      <div>
+        <h3 id="modalTitle">—</h3>
+        <div id="modalMeta" style="font-size:0.8rem; color:var(--muted); margin-top:3px;"></div>
+      </div>
+      <button class="modal-close" id="modalCloseBtn" type="button" aria-label="إغلاق">&times;</button>
+    </div>
+    <div id="modalContent"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function() {
+  'use strict';
+
+  function loadState(key, fallback) {
+    try { var raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : fallback; } catch (e) { return fallback; }
+  }
+  function saveState(key, val) {
+    try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
+  }
+  function showToast(msg) {
+    var t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(t._timer);
+    t._timer = setTimeout(function() { t.classList.remove('show'); }, 2200);
+  }
+
+  // ---- Theme (Default Dark) ----
+  var currentTheme = loadState('ajp_theme_v2', 'dark');
+  function applyTheme(theme) {
+    currentTheme = theme === 'light' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', currentTheme);
+    document.getElementById('themeIcon').textContent = currentTheme === 'dark' ? '☀️' : '🌙';
+    document.getElementById('themeLabel').textContent = currentTheme === 'dark' ? 'نهاري' : 'ليلي';
+    saveState('ajp_theme_v2', currentTheme);
+  }
+  document.getElementById('themeToggleBtn').addEventListener('click', function() {
+    applyTheme(currentTheme === 'dark' ? 'light' : 'dark');
+  });
+
+  // ---- Deep Modules Data ----
+  var MODULES = [
+    {
+      id: 'm1', num: 1,
+      title: 'التموقع المؤسساتي والقانوني لمصلحة حفظ الأرشيف داخل المديرية الإقليمية',
+      goal: 'إثبات الإلمام بالهندسة الإدارية لوزارة العدل والاستثناء القطاعي ومهام المصلحة',
+      lessonPoints: [
+        '<strong>الاستثناء القانوني لقطاع العدل:</strong> تنص <strong>المادة 46 من المرسوم 2.17.618</strong> (الميثاق الوطني للاتمركز الإداري، ج.ر 6738 بتاريخ 27 دجنبر 2018) صراحة على أن أحكام الميثاق لا تسري على قطاعات العدل والأوقاف والدفاع الوطني والأمن الداخلي؛ ما يفسر تنظيم مصالح العدل اللاممركزة بنصوص قطاعية مستقلة لا بمديريات جهوية مشتركة تحت إشراف الولاة.',
+        '<strong>السلسلة التنظيمية لوزارة العدل:</strong> المرسوم <strong>2.22.400</strong> (18 أكتوبر 2022، اختصاصات وتنظيم الوزارة) ← قرار وزير العدل <strong>1501.22</strong> (19 أكتوبر 2022، الأقسام والمصالح المركزية) ← قرار وزير العدل بإحداث المصالح اللاممركزة (<strong>المادة 3</strong> تدرج <strong>مصلحة حفظ الأرشيف</strong>) ← المرسوم <strong>2.22.81</strong> (30 مارس 2023، تفويض السلطة والإمضاء).',
+        '<strong>المهام العملياتية للمصلحة (دورية المصالح اللاممركزة):</strong> حضور المسؤول الإداري عن الأرشيف بالمديرية الإقليمية في <strong>لجن أرشيف المحاكم</strong> (مرتين في السنة على الأقل) وتحرير المحاضر ورفعها للإدارة المركزية، و<strong>مراقبة الأرشيف الوسيط المعد للتحويل</strong> للتحقق من مطابقة محتوى كل علبة لقائمة الجرد الموافقة لها.',
+        '<strong>التكامل داخل المديرية:</strong> التمييز بين «مصلحة مستودعات الحفظ» مركزياً، و«مصلحة حفظ الأرشيف» إقليمياً، والتنسيق الوثيق مع <strong>مكتب الضبط</strong> والأمانة العامة، فضلاً عن الارتباط بتدبير الممتلكات والعقارات والصيانة.'
+      ],
+      items: [
+        'حفظ نص ومغزى المادة 46 من المرسوم 2.17.618 (استثناء قطاع العدل).',
+        'الربط التسلسلي بين المرسوم 2.22.400 والقرار 1501.22 وقرار المصالح اللاممركزة (م.3) والمرسوم 2.22.81.',
+        'إتقان دوري المصلحة في الدورية: حضور لجن أرشيف المحاكم + مراقبة مطابقة علب الأرشيف الوسيط لقوائم الجرد.',
+        'التمييز بين مصلحة مستودعات الحفظ (مركزياً) ومصلحة حفظ الأرشيف (إقليمياً).'
+      ],
+      tip: 'فخ المقابلة: لا تخلط بين المديرية الإقليمية للعدل والتمثيليات الجهوية المشتركة التابعة للميثاق 2.17.618؛ استحضار المادة 46 والمادة 3 من قرار المصالح اللاممركزة يرفع تقييمك فوراً.'
+    },
+    {
+      id: 'm2', num: 2,
+      title: 'الإطار القانوني العام للأرشيف (القانون 69.99)',
+      goal: 'إتقان القواعد الآمرة، الأعمار الثلاثة، آجال الاطلاع، والعقوبات الجنائية',
+      lessonPoints: [
+        '<strong>التأصيل والمبادئ:</strong> ظهير <strong>1.07.167</strong> (30 نونبر 2007)، منشور في <strong>ج.ر 5586</strong> بتاريخ 13 دجنبر 2007 ص 4068 (نسخة رئاسة النيابة العامة). تقرر <strong>المادة 2</strong> مسؤولية كل موظف عن وثائقه، وتقر <strong>المادة 3</strong> عدم قابلية الأرشيف العام للتقادم أو التفويت (يشمل أصول العدول والموثقين وسجلات الحالة المدنية والتسجيل).',
+        '<strong>دورة حياة الوثيقة (المواد 6–11):</strong> أرشيف <strong>عادي</strong> (م.7، للاستعمال الجاري)، و<strong>وسيط</strong> (م.8، مع إمكانية الحفظ الإلكتروني التدريجي)، و<strong>نهائي</strong> (م.10–11، يُسلَّم لأرشيف المغرب)، مع إلزامية إعداد <strong>الجدول الزمني للحفظ</strong> (م.9).',
+        '<strong>آجال الاطلاع (المواد 13–18):</strong> السر المهني (م.13)؛ الأجل العام <strong>30 سنة</strong> (م.16)؛ <strong>60 سنة</strong> من تاريخ الوثيقة للأمن والدفاع والسياسة الخارجية و<strong>المساطر القضائية والتمهيدية</strong> والحياة الخاصة (م.17.2)؛ <strong>100 سنة</strong> من تاريخ الميلاد للملفات الطبية وملفات الموظفين وأصول العدول والموثقين والحالة المدنية (م.17.1)؛ استثناء البحث العلمي بموافقة الجهة المنتِجة (م.18).',
+        '<strong>النظام الزجري (المواد 35–39):</strong> الحبس من <strong>3 إلى 6 سنوات</strong> لإتلاف أو اختلاس أو سرقة أرشيف في عهدة الموظف ولو بدون قصد تدليسي (م.35)؛ الفصل <strong>446 ق.ج</strong> لإفشاء السر المهني (م.36)؛ الحبس من <strong>2 إلى 10 سنوات</strong> لسرقة أو إفساد أرشيف داخل مصلحة عمومية للأرشيف (م.37).'
+      ],
+      items: [
+        'ضبط المادتين 2 و3 (المسؤولية الفردية، عدم التقادم وعدم التفويت).',
+        'التمييز الدقيق بين الأعمار الثلاثة (م.7، م.8، م.10–11) وإلزامية الجدول الزمني (م.9).',
+        'حفظ جدول الآجال (30 / 60 / 100 سنة) واستثناء البحث العلمي (م.18).',
+        'حفظ العقوبات الجنائية بدقة (3–6 سنوات م.35؛ ف.446 ق.ج م.36؛ 2–10 سنوات م.37).'
+      ],
+      tip: 'تنبيه حاسم: المادة 35 تعاقب الموظف المؤتمن على الأرشيف حتى بدون «قصد تدليسي»؛ أي إتلاف عشوائي لتخفيف الاكتظاظ يشكّل خطراً جنائياً مباشراً.'
+    },
+    {
+      id: 'm3', num: 3,
+      title: 'الإطار التنظيمي المسطري (المرسوم 2.14.267 وتعديله 2.19.871)',
+      goal: 'إتقان المساطر بالأرقام وعدد النسخ وواجبات التسليم والطوارئ',
+      lessonPoints: [
+        '<strong>اللجنة والبنية الإدارية (المواد 1–5):</strong> تُحدث بكل إدارة لجنة للأرشيف تجتمع <strong>مرتين على الأقل سنوياً</strong> برئاسة الكاتب العام، وتضم ممثلي المديريات المركزية ورئيس البنية الإدارية للأرشيف (كتابة دائمة) وممثلي المصالح اللاممركزة. وتعمل البنية تحت سلطة الكاتب العام بتنسيق مع أرشيف المغرب ومكتب الضبط.',
+        '<strong>تعديل المرسوم 2.19.871 (5 فبراير 2021، ج.ر 6962):</strong> مكّن الجماعات الترابية والمؤسسات والمقاولات العمومية من إبرام <strong>اتفاقيات-إطار</strong> مباشرة مع أرشيف المغرب لإعداد برامج تدبير الأرشيف.',
+        '<strong>مسطرة الإتلاف (المواد 12–14):</strong> إعداد <strong>بيان الإتلاف في نسختين</strong> مؤشّر عليهما من أرشيف المغرب ← تنفيذ الإتلاف تحت الإشراف التقني لأرشيف المغرب ← تحرير <strong>محضر عملية الإتلاف في نسختين</strong> موقّعتين من الطرفين.',
+        '<strong>التحويل النهائي (المواد 15–18):</strong> إعداد <strong>بيان التسليم في 3 نسخ</strong> (1 للمحيل، 2 لأرشيف المغرب) + جذاذة داخلية + <strong>4 بيانات خارجية</strong> على كل علبة (اسم الجهة، العنوان المختصر، أقدم وأحدث تاريخ، الرمز). <strong>مصاريف النقل على عاتق الجهة المحيلة</strong> (م.18).',
+        '<strong>الاستثناء، التسليم، والطوارئ (المواد 19–24):</strong> إمكانية الترخيص الاستثنائي بالحفظ المحلي (مع تفتيش وإمكانية السحب، م.19–21)؛ إلزامية <strong>محضر تسليم الوثائق</strong> عند انتهاء المهام أو الانتقال (م.23)؛ والإشعار الفوري لأرشيف المغرب عند الكوارث وفق خطة الطوارئ (م.24).'
+      ],
+      items: [
+        'حفظ تركيبة لجنة الأرشيف ووتيرة اجتماعاتها (≥2/سنة برئاسة الكاتب العام).',
+        'ضبط قاعدة النسخ: الإتلاف (بيان 2 + محضر 2) مقابل التحويل النهائي (بيان تسليم 3 نسخ).',
+        'حفظ البيانات الأربعة الخارجية على علبة التحويل ومسؤولية مصاريف النقل (م.18).',
+        'استيعاب محضر تسليم المهام (م.23) وإشعار الطوارئ (م.24) وتعديل 2.19.871.'
+      ],
+      tip: 'أسرع طريقة للتذكر أمام اللجنة: «الإتلاف: 2+2 بتأشيرة وإشراف»، و«التحويل النهائي: 3 نسخ + 4 بيانات خارجية + النقل على المحيل».'
+    },
+    {
+      id: 'm4', num: 4,
+      title: 'الحكامة الثنائية للأرشيف بقطاع العدل (القراران 300.22 و301.22)',
+      goal: 'التمييز الصارم بين الأرشيف القضائي والأرشيف الإداري وإتقان الملاحق',
+      lessonPoints: [
+        '<strong>القرار المشترك 300.22 (الأرشيف القضائي):</strong> صدر في 31 مارس 2022 (ج.ر 7103 ص 3870) بتوقيع وزير العدل، الرئيس المنتدب للمجلس الأعلى للسلطة القضائية، ورئيس النيابة العامة. يُحدث <strong>لجنة الأرشيف القضائي</strong> (الكتابة الدائمة: مصلحة مستودعات الحفظ) و<strong>لجان أرشيف المحاكم</strong> (≥2/سنة). يغطي 6 سلاسل قضائية (<strong>100–600</strong>) ويلغي القرار 539.80 لسنة 1980 (مع قفز ترقيمي من م.11 إلى م.13).',
+        '<strong>قرار وزير العدل 301.22 (الأرشيف الإداري):</strong> صدر في 31 مارس 2022 (ج.ر 7103 ص 3945). يُحدث <strong>لجنة أرشيف وزارة العدل</strong>، و<strong>لجنة الحفظ المركزية</strong>، و<strong>اللجان الجهوية للحفظ</strong> (م.7: يترأسها مسؤول المصالح اللاممركزة وتضم ممثل مصلحة مستودعات الحفظ ورئيس المركز الجهوي للحفظ). يغطي السلاسل <strong>1000–9250</strong>.',
+        '<strong>القاعدة التاريخية المشتركة (1956–1961):</strong> ينص الملحقان معاً على التحويل المباشر لكل الوثائق المنتَجة بين 1956 و1961 إلى أرشيف المغرب.',
+        '<strong>نماذج مفصلية من الملاحق:</strong> في 300.22: أصول الأحكام، رسوم العدول (<code>213.15</code>)، الزواج (<code>213.18</code>)، الطلاق (<code>213.19</code>)، السجل التجاري وعقود الشركات (<code>410.54–410.61</code>) = <strong>حفظ دائم</strong>. في 301.22: ملفات الموظفين (<code>5410</code>: المسار + 2 عادي + 45 وسيط، ودائم للشخصيات المؤثرة)، الميزانية (<code>6100–6820</code> تحيل على م.108 من القانون 62.99: 15+15)، وسلسلة الأرشيف والمكتبة (<code>9100–9250</code>).'
+      ],
+      items: [
+        'المقارنة الشفوية السريعة بين 300.22 (ثلاثي التوقيع، قضائي) و301.22 (وزاري، إداري).',
+        'ضبط تشكيلة لجنة أرشيف المحكمة (300.22) واللجنة الجهوية للحفظ (301.22 م.7).',
+        'حفظ القاعدة التاريخية 1956–1961 والرموز الأساسية (213.15، 410.54، 5410، 6100، 9143، 9144).',
+        'ربط الفقرة 1 من المادة 9 من 300.22 بالدورية المشتركة للفرز والانتقاء بعد المدة الوسيطة.'
+      ],
+      tip: 'ملاحظة تميّزك: ذِكرك لكون ترقيم القرار 300.22 يقفز من المادة 11 إلى 13 (التي تلغي قرار 539.80) يثبت قراءتك للنص الرسمي الكامل.'
+    },
+    {
+      id: 'm5', num: 5,
+      title: 'مراكز الحفظ الجهوية (CRAs)، ضوابط الولوج، والمعايير التقنية',
+      goal: 'الجمع بين التدبير الميداني للمستودعات والمعايير الدولية للأرشفة',
+      lessonPoints: [
+        '<strong>خريطة المراكز الجهوية (CRAs):</strong> يذكر ملحق 300.22 خمسة مراكز قائمة (مراكش، مكناس، طنجة، الجديدة، زايو)، وتشغيل مركز <strong>العيون</strong> سنة 2022، وبرمجة <strong>أكادير</strong>؛ كما يوثّق تقرير المجلس الأعلى للحسابات بناء مراكز في سلا ومراكش والعيون ومكناس، مقابل تجاوز الطاقة الاستيعابية في <strong>بني ملال</strong> واستعمال بناية تيزنيت القديمة (رسم <code>31/5161</code>) كمستودع مؤقت.',
+        '<strong>ضوابط الولوج والتداول والإتلاف:</strong> تطبيق دورية ضوابط ولوج المراكز والمستودعات (حصر الدخول، سجلات التداول، الأمن المادي)، ومنشور إعداد وثائق الإتلاف، ومنشور رئيس الحكومة <strong>2/2024</strong> (4 مارس 2024)، ومعاينة الكوارث بالصور والمحاضر (م.10 من 300.22 وم.13 من 301.22).',
+        '<strong>المعايير الدولية المعتمدة (أرشيف المغرب):</strong> المعيار <strong>NM ISO 15489-1</strong> لإدارة الوثائق والسجلات (2001/2016)، والمعيار <strong>ISAD(G)</strong> للوصف الأرشيفي المتدرج من العام إلى الخاص، والمعيار <strong>NM ISO 11799</strong> لتخزين الأرشيف على المدى البعيد.',
+        '<strong>شروط الحفظ الفيزيائي (ISO 11799):</strong> حرارة مستقرة حول <strong>18° مئوية</strong> ورطوبة نسبية <strong>45%–55%</strong> للأرشيف الورقي، منع أشعة الشمس المباشرة، رفوف معدنية مقاومة للصدأ، فصل مناطق التخزين عن الاستقبال، والوقاية من عوامل التلف <strong>البيولوجية</strong> (عفن، حشرات، قوارض) و<strong>الكيميائية</strong> (حموضة، أكسدة) و<strong>الفيزيائية</strong> (تقلب الحرارة والرطوبة والغبار).'
+      ],
+      items: [
+        'استحضار وضعية المراكز الجهوية القائمة والمبرمجة وحالة الاكتظاظ (بني ملال) وتيزنيت (31/5161).',
+        'ضبط مسطرة الكوارث (معاينة + صور + محضر + إشعار فوري لأرشيف المغرب).',
+        'حفظ المعايير الثلاثة: ISO 15489 (إدارة السجلات)، ISAD(G) (الوصف)، ISO 11799 (التخزين: 18°C / 45–55%).',
+        'التمييز بين عوامل التلف البيولوجية والكيميائية والفيزيائية وسبل الوقاية منها.'
+      ],
+      tip: 'إدماج معايير NM ISO 15489 وISAD(G) وISO 11799 في إجابتك عن «تدبير المستودع» يمنحك طابع الخبير المهني لا مجرد حافظ نصوص.'
+    },
+    {
+      id: 'm6', num: 6,
+      title: 'الواقع الوطني بالأرقام (تقرير المجلس الأعلى للحسابات 2023–2024)',
+      goal: 'بناء حججك التشخيصية على أرقام رسمية منشورة في الجريدة الرسمية',
+      lessonPoints: [
+        '<strong>تشخيص قطاع العدل (ج.ر 7360 مكرر، 13 دجنبر 2024):</strong> الخريطة القضائية نهاية 2023 (88 ابتدائية، 23 استئناف، 10 تجارية، 5 استئناف تجارية، 10 إدارية، 5 استئناف إدارية، 83 مركزاً قضائياً)؛ أزيد من <strong>69 مشروع بناء وتأهيل</strong> منذ 2013 (~3.2 مليار درهم)؛ و<strong>42%</strong> من المحاكم (110/260) بدون مكاتب واجهة في يناير 2024.',
+        '<strong>تشخيص مؤسسة أرشيف المغرب:</strong> ميزانية <strong>23–24 مليون درهم</strong> (2018–2023)؛ <strong>49 موظفاً</strong> سنة 2023 منهم <strong>22 متخصصاً (45%)</strong>؛ لم تستقبل أرشيفاً نهائياً إلا من جهات محدودة جداً (المكتبة الوطنية، هيئة الإنصاف والمصالحة، الفنون الجميلة، متحف التاريخ والحضارات، ومجلس الجالية)، ولم تُشرف بعد على فرز أرشيف وسيط.',
+        '<strong>فجوة الحكامة الوطنية:</strong> فقط <strong>6 مؤسسات من أصل 1,809</strong> أبرمت اتفاقيات-إطار؛ <strong>27%</strong> من الهيئات تتوفر على لجنة أرشيف؛ <strong>47%</strong> على وحدة إدارية؛ والمجلس الوطني للأرشيف انعقد <strong>مرتين فقط</strong> منذ 2017 (4 دجنبر 2019 و13 دجنبر 2023).',
+        '<strong>نموذج عملي للإتلاف:</strong> أتلف المجلس الأعلى للحسابات <strong>73,890 كلغ</strong> من المستندات المثبتة المصفّاة (3,481 حساباً = 34,971 حزمة + 2,296 علبة) استناداً إلى المادتين 108 و160 من القانون 62.99.'
+      ],
+      items: [
+        'حفظ أرقام فجوة الحكامة: 6/1809 اتفاقيات، 27% لجان، 47% وحدات، وانعقادان للمجلس الوطني.',
+        'استيعاب موارد أرشيف المغرب (23–24 م.د، 49 موظفاً منهم 45% متخصصون).',
+        'حفظ مؤشرات قطاع العدل (+69 مشروعاً / 3.2 مليار درهم، 42% دون واجهات، وتأخر تعميم CRAs).',
+        'توظيف رقم إتلاف المجلس (73,890 كلغ) ومنشور 2/2024 كدليل على قابلية تفعيل الإتلاف القانوني.'
+      ],
+      tip: 'لا تعرض أرقام المجلس الأعلى للحسابات بلهجة نقدية سلبية؛ اعرضها كـ«تشخيص موضوعي يبرّر أولويات مشروعك في تفعيل اللجان والفرز القانوني».'
+    },
+    {
+      id: 'm7', num: 7,
+      title: 'الرقمنة، الأمن السيبراني، والاستدامة',
+      goal: 'تقديم تصور تحديثي متوازن يحترم القيمة الثبوتية والسرية المهنية',
+      lessonPoints: [
+        '<strong>الرقمنة المعيارية لا «التصوير العشوائي»:</strong> تبدأ الرقمنة بالفرز والترتيب والتصنيف أولاً، ثم المسح الضوئي وفق دقة مناسبة، وإدراج البيانات الوصفية (Métadonnées) وفق ISAD(G)، مع النسخ الاحتياطي وتتبّع سلسلة الحيازة الرقمية.',
+        '<strong>الأمن السيبراني وحماية المعطيات:</strong> ضبط صلاحيات الولوج (الأدوار)، تشفير النسخ الحساسة، تتبّع سجلات الاطلاع، والالتزام بالسر المهني (المادة 13 و36 من 69.99) دون الإخلال بالقيمة القانونية للأصل الورقي.',
+        '<strong>الاستدامة وتدبير الأزمات:</strong> تقليص الهدر الورقي تدريجياً، ترشيد الفضاءات عبر الفرز الدوري بدل التكديس، وتجهيز المستودعات بأنظمة إنذار وإطفاء ملائمة للورق (دون إتلافه بالماء قدر الإمكان) ومخطط إجلاء للأرصدة الحيوية.'
+      ],
+      items: [
+        'تأكيد قاعدة «الترتيب والفرز قبل الرقمنة» حتى لا نرقمن الفوضى.',
+        'ربط الرقمنة بالبيانات الوصفية والأمن السيبراني وحماية السر المهني.',
+        'الوعي بتعارض نسب الرقمنة في المسودات السابقة (80%/سنتين مقابل 70%/3 سنوات) وتبني مؤشرات مرحلية واقعية.'
+      ],
+      tip: 'إذا سألتك اللجنة «هل تغني الرقمنة عن الأرشيف الورقي؟» أجب: لا تلغيه تلقائياً؛ الأصول الدائمة (الأحكام، العدول، السجل التجاري) تحتفظ بقيمتها الثبوتية والتاريخية وتُحفظ مادياً ورقمياً بالتكامل.'
+    },
+    {
+      id: 'm8', num: 8,
+      title: 'تشخيص المديرية الإقليمية (سطات) ومشروع تدبير المصلحة (100 يوم)',
+      goal: 'بلورة خطة عمل قيادية قابلة للقياس ومؤطرة بموارد سطات الفعلية',
+      lessonPoints: [
+        '<strong>معطيات الأساس بسطات:</strong> رصيد بشري من <strong>24 موظفاً</strong> بالمديرية، رصيد عقاري يبلغ <strong>66,060 م²</strong>، وأسطول لوجستي يضم <strong>17 سيارة مصلحة</strong> و<strong>36 دراجة نارية</strong>.',
+        '<strong>المرحلة 1 (الأيام 1–30 — التشخيص والهيكلة):</strong> جرد ميداني لمستودعات المحاكم بالدائرة وتقييم المخاطر (الرطوبة، التكدس، الأمن)، عقد اجتماعات تنسيقية مع رؤساء كتابات الضبط ومصلحة مستودعات الحفظ.',
+        '<strong>المرحلة 2 (الأيام 31–60 — تفعيل اللجان والفرز):</strong> برمجة دورات لجن أرشيف المحاكم واللجنة الجهوية، تطبيق مراقبة مطابقة علب الأرشيف الوسيط لقوائم الجرد، وإعداد أول دفعة إتلاف قانوني مؤشّر عليه لتحرير المساحات.',
+        '<strong>المرحلة 3 (الأيام 61–100 — لوحة القيادة والاستدامة):</strong> اعتماد مؤشرات أداء قابلة للقياس (الأمتار الخطية المعالَجة، نسبة المطابقة، زمن استرجاع الملف، تكوين الأطر)، وتعميم مسطرة محضر تسليم المهام (م.23).'
+      ],
+      items: [
+        'حفظ مؤشرات سطات (24 موظفاً، 66,060 م²، 17 سيارة، 36 دراجة) وتوظيفها لوجستياً.',
+        'التمرّن على إلقاء خطة 100 يوم في 5 دقائق بالضبط باستخدام مؤقّت تبويب «المقابلة».',
+        'إعداد 4 مؤشرات أداء (KPIs) واقعية ومربوطة بخط أساس أولي.'
+      ],
+      tip: 'قاعدة ذهبية في المقابلة: ابدأ بـ«الحماية القانونية والفرز لتحرير المساحة»، ثم انتقل إلى «التنظيم والمعايير»، واختم بـ«الرقمنة المتدرجة ومؤشرات الأداء».'
+    }
+  ];
+
+  // ---- Schedules ----
+  var SCHEDULES = [
+    { code: '100', dec: '300.22', title: 'محاكم الاستئناف (سلسلة عامة: 110 سجلات، 120 ملفات، 130 أصول أحكام)', dur: 'حسب الفئة القضائية', fate: 'دائم', note: 'أصول الأحكام (130) حفظ دائم.' },
+    { code: '200', dec: '300.22', title: 'المحاكم الابتدائية (سلسلة عامة: 210 سجلات، 220 ملفات، 230 أصول أحكام)', dur: 'حسب الفئة القضائية', fate: 'دائم', note: 'أصول الأحكام (230) حفظ دائم.' },
+    { code: '213.15', dec: '300.22', title: 'سجلات رسوم العدول', dur: 'عادي ثم وسيط بالمحكمة/المركز', fate: 'دائم', note: 'قيمة ثبوتية وتاريخية دائمة (م.3 من 69.99).' },
+    { code: '213.18', dec: '300.22', title: 'سجلات الزواج', dur: 'عادي ثم وسيط', fate: 'دائم', note: 'حفظ دائم بعد انقضاء الآجال.' },
+    { code: '213.19', dec: '300.22', title: 'سجلات الطلاق', dur: 'عادي ثم وسيط', fate: 'دائم', note: 'حفظ دائم.' },
+    { code: '300', dec: '300.22', title: 'محاكم الاستئناف التجارية (310–340)', dur: 'عادي ثم وسيط حسب الفئة', fate: 'فرز', note: 'أصول الأحكام والسجلات المرجعية للبقاء الدائم.' },
+    { code: '400', dec: '300.22', title: 'المحاكم التجارية (410–440)', dur: 'عادي ثم وسيط حسب الفئة', fate: 'فرز', note: 'انتقاء الملفات المرجعية وحفظ الأصول.' },
+    { code: '410.54–410.61', dec: '300.22', title: 'السجل التجاري وعقود الشركات', dur: 'متواصل بالمحكمة ثم الحفظ النهائي', fate: 'دائم', note: 'أساسية للأمن القانوني والاقتصادي.' },
+    { code: '500', dec: '300.22', title: 'محاكم الاستئناف الإدارية (510–550)', dur: 'عادي ثم وسيط حسب الفئة', fate: 'فرز', note: 'أصول الأحكام حفظ دائم.' },
+    { code: '600', dec: '300.22', title: 'المحاكم الإدارية (610–650)', dur: 'عادي ثم وسيط حسب الفئة', fate: 'فرز', note: 'تخضع لقاعدة 1956–1961 للتحويل المباشر.' },
+    { code: '1000', dec: '301.22', title: 'التنظيم العام، الديوان، الكتابة العامة، التفتيش، المعلوميات', dur: 'متغير حسب المسطرة الإدارية', fate: 'فرز', note: 'النصوص التنظيمية والدراسات الكبرى للبقاء الدائم.' },
+    { code: '2000', dec: '301.22', title: 'الشؤون القانونية، الجنسية، المنازعات، السجل العدلي المركزي', dur: 'عادي ثم وسيط', fate: 'فرز', note: 'احترام آجال الاطلاع (60/100 سنة).' },
+    { code: '3000', dec: '301.22', title: 'التشريع والدراسات القانونية', dur: 'عادي ثم وسيط', fate: 'دائم', note: 'ذاكرة التشريع الوطني.' },
+    { code: '4000', dec: '301.22', title: 'التعاون الدولي والاتفاقيات', dur: 'عادي ثم وسيط', fate: 'دائم', note: 'تحويل الأصول والاتفاقيات لأرشيف المغرب.' },
+    { code: '5410', dec: '301.22', title: 'الملفات الفردية للموظفين', dur: 'المسار + سنتان عادي + 45 سنة وسيط', fate: 'فرز', note: 'دائم للشخصيات المؤثرة في تاريخ الوزارة؛ وإلا فرز/إتلاف.' },
+    { code: '6100–6820', dec: '301.22', title: 'الميزانية، المحاسبة، والصفقات العمومية', dur: '15 سنة عادي + 15 سنة وسيط', fate: 'مؤقت', note: 'إحالة صريحة على المادة 108 من القانون 62.99.' },
+    { code: '7000', dec: '301.22', title: 'الممتلكات، الجرد، والمركبات', dur: 'عادي ثم وسيط حسب السند', fate: 'فرز', note: 'سندات الملكية العقارية للبقاء الدائم.' },
+    { code: '8000', dec: '301.22', title: 'التواصل والمجتمع المدني', dur: 'عادي ثم وسيط', fate: 'مؤقت', note: 'انتقاء الوثائق التأسيسية.' },
+    { code: '9110', dec: '301.22', title: 'العلاقة مع مؤسسة أرشيف المغرب', dur: 'عادي ثم وسيط', fate: 'دائم', note: 'الاتفاقيات والمراسلات والتأشيرات.' },
+    { code: '9120', dec: '301.22', title: 'أدوات الأرشيف (جدول التصنيف والجدول الزمني)', dur: 'طيلة الصلاحية + حفظ نهائي', fate: 'دائم', note: 'توثيق تطور منظومة الحفظ.' },
+    { code: '9130', dec: '301.22', title: 'تدبير الأرشيف العادي', dur: 'حسب الحاجة التدبيرية', fate: 'مؤقت', note: 'متابعة المكاتب المنتِجة.' },
+    { code: '9141', dec: '301.22', title: 'تحويل الأرشيف الوسيط (بيانات التسليم)', dur: 'طيلة مدة الحفظ', fate: 'دائم', note: 'إثبات قانوني لحركة الصناديق.' },
+    { code: '9142', dec: '301.22', title: 'أدوات البحث والفهرسة', dur: 'دائمة', fate: 'دائم', note: 'قاعدة الاسترجاع والرقمنة.' },
+    { code: '9143', dec: '301.22', title: 'ملفات ومحاضر الإتلاف', dur: 'دائمة الإثبات', fate: 'دائم', note: 'حماية قانونية للمسؤولين وإثبات للشرعية.' },
+    { code: '9144', dec: '301.22', title: 'محاضر تسليم المهام والأرشيف', dur: 'دائمة الإثبات', fate: 'دائم', note: 'تنفيذاً للمادة 23 من المرسوم 2.14.267.' },
+    { code: '9145', dec: '301.22', title: 'سجلات الاطلاع والإعارة', dur: 'مدة محددة بعد الإرجاع', fate: 'مؤقت', note: 'ضبط التتبع والمسؤولية.' },
+    { code: '9146', dec: '301.22', title: 'شروط وظروف الحفظ بالمستودعات', dur: 'عادي ثم وسيط', fate: 'مؤقت', note: 'تقارير الحرارة والرطوبة والسلامة.' },
+    { code: '9200', dec: '301.22', title: 'تدبير المكتبة والتوثيق (9200–9250)', dur: 'حسب قيمة المصنفات', fate: 'فرز', note: 'فهارس واقتناءات وإعارة.' }
+  ];
+
+  // ---- Library (12 References) ----
+  var LIBRARY = [
+    {
+      id: 'l1', cat: 'تشريع ومراسيم', title: 'القانون رقم 69.99 المتعلق بالأرشيف',
+      meta: 'ظهير 1.07.167 (30 نونبر 2007) • ج.ر 5586 (13 دجنبر 2007، ص 4068)',
+      summary: 'القانون الإطار للأرشيف بالمغرب (41 مادة): الأعمار الثلاثة، آجال الاطلاع، أرشيف المغرب، والزجر الجنائي.',
+      points: [
+        'المادة 2: مسؤولية كل موظف عن الوثائق التي ينتجها أو يتسلمها خلال مهامه.',
+        'المادة 3: عدم قابلية الأرشيف العام للتقادم أو التفويت (يشمل أصول العدول والموثقين والحالة المدنية والتسجيل).',
+        'المواد 6–11: الأرشيف العادي، الوسيط (مع حفظ إلكتروني تدريجي)، النهائي، وإلزامية الجدول الزمني للحفظ.',
+        'المواد 16–18: آجال الاطلاع (30 سنة عام؛ 60 سنة مساطر قضائية/أمن/حياة خاصة؛ 100 سنة من الميلاد طبي/موظفين/عدول/حالة مدنية) واستثناء البحث العلمي.',
+        'المواد 35–37: 3–6 سنوات حبساً (م.35 ولو دون قصد تدليسي)، الفصل 446 ق.ج (م.36)، 2–10 سنوات (م.37).'
+      ]
+    },
+    {
+      id: 'l2', cat: 'تشريع ومراسيم', title: 'المرسوم 2.14.267 وتعديله 2.19.871',
+      meta: 'ج.ر 6416 (26 نونبر 2015) • المعدل بـ ج.ر 6962 (18 فبراير 2021)',
+      summary: 'النص التطبيقي للأرشيف العمومي: اللجنة، البنية الإدارية، الإتلاف، التحويل، التسليم، والطوارئ.',
+      points: [
+        'لجنة الأرشيف تجتمع ≥2/سنة برئاسة الكاتب العام مع كتابة دائمة للبنية الإدارية للأرشيف.',
+        'تعديل 2.19.871: فتح الاتفاقيات-الإطار مباشرة مع أرشيف المغرب للجماعات الترابية والمؤسسات والمقاولات العمومية.',
+        'الإتلاف (م.12–14): بيان الإتلاف في نسختين مؤشرتين + إشراف تقني + محضر الإتلاف في نسختين.',
+        'التحويل النهائي (م.15–18): بيان التسليم في 3 نسخ + جذاذة داخلية + 4 بيانات خارجية للعلبة + النقل على المحيل (م.18).',
+        'الاستثناء المحلي (م.19–21)، محضر تسليم المهام الإلزامي (م.23)، وإشعار الطوارئ الفوري (م.24).'
+      ]
+    },
+    {
+      id: 'l3', cat: 'تشريع ومراسيم', title: 'المرسوم 2.17.618 (الميثاق الوطني للاتمركز الإداري)',
+      meta: 'ج.ر 6738 (27 دجنبر 2018) • المادة 46 المفصلية',
+      summary: 'الأساس القانوني لاستثناء قطاع العدل من المديريات الجهوية المشتركة وإخضاعه لتنظيمه القطاعي.',
+      points: [
+        'المادة 46 (ص 10): لا تسري أحكام المرسوم على القطاعات المكلفة بالعدل والأوقاف والدفاع والأمن الداخلي.',
+        'يُستخدم في المقابلة لتفسير تبعية مصلحة حفظ الأرشيف للمديرية الإقليمية لوزارة العدل.'
+      ]
+    },
+    {
+      id: 'l4', cat: 'تشريع ومراسيم', title: 'القانون 62.99 (مدونة المحاكم المالية — م.108 و160)',
+      meta: 'مرجعية حفظ وإتلاف المستندات المحاسبية والمالية',
+      summary: 'الأساس الذي يحيل عليه ملحق القرار 301.22 (سلاسل 6100–6820) وتقرير المجلس الأعلى للحسابات.',
+      points: [
+        'يحيل جدول 301.22 في السلاسل المالية والمحاسبية (6100–6820) على المادة 108 (15 سنة عادي + 15 سنة وسيط).',
+        'استند المجلس الأعلى للحسابات إلى المادتين 108 و160 لإتلاف 73,890 كلغ من المستندات المثبتة المصفّاة.'
+      ]
+    },
+    {
+      id: 'l5', cat: 'حكامة العدل', title: 'القرار المشترك رقم 300.22 (الأرشيف القضائي)',
+      meta: '31 مارس 2022 • ج.ر 7103 (27 يونيو 2022، ص 3870)',
+      summary: 'يُحدث لجنة الأرشيف القضائي ولجان أرشيف المحاكم والجدول الزمني القضائي الكامل (100–600).',
+      points: [
+        'ثلاثي التوقيع: وزير العدل + الرئيس المنتدب للمجلس الأعلى للسلطة القضائية + رئيس النيابة العامة.',
+        'الكتابة الدائمة: مصلحة مستودعات الحفظ بوزارة العدل؛ اجتماعات ≥2/سنة.',
+        'قاعدة 1956–1961 للتحويل المباشر، إلغاء القرار 539.80 (مع قفز ترقيمي م.11 → م.13).'
+      ]
+    },
+    {
+      id: 'l6', cat: 'حكامة العدل', title: 'قرار وزير العدل رقم 301.22 (الأرشيف الإداري)',
+      meta: '31 مارس 2022 • ج.ر 7103 (27 يونيو 2022، ص 3945)',
+      summary: 'يُحدث لجنة أرشيف الوزارة ولجنة الحفظ المركزية واللجان الجهوية للحفظ مع الجدول الإداري (1000–9250).',
+      points: [
+        'اللجان الجهوية للحفظ (م.7): مسؤول المصالح اللاممركزة رئيساً + ممثل مصلحة مستودعات الحفظ كاتباً + رئيس المركز الجهوي للحفظ.',
+        'معاينة الكوارث بالصور والمحاضر (م.13)؛ السلسلة 9000 مخصصة لتدبير الأرشيف والمكتبة.'
+      ]
+    },
+    {
+      id: 'l7', cat: 'حكامة العدل', title: 'المرسوم 2.22.400 وقرار 1501.22 والمرسوم 2.22.81',
+      meta: 'أكتوبر 2022 – مارس 2023 • هيكلة وزارة العدل والتفويض',
+      summary: 'الركيزة التنظيمية للوزارة المركزية وتفويض السلطة والإمضاء للمديرين الإقليميين.',
+      points: [
+        'المرسوم 2.22.400 (18 أكتوبر 2022): اختصاصات وتنظيم وزارة العدل.',
+        'القرار 1501.22 (19 أكتوبر 2022): الأقسام والمصالح التابعة للمديريات المركزية.',
+        'المرسوم 2.22.81 (30 مارس 2023): تفويض السلطة والإمضاء.'
+      ]
+    },
+    {
+      id: 'l8', cat: 'حكامة العدل', title: 'قرار ودورية المصالح اللاممركزة لوزارة العدل',
+      meta: 'المادة 3 (مصلحة حفظ الأرشيف) + الدورية التطبيقية',
+      summary: 'يُحدث مصلحة حفظ الأرشيف داخل المديريات الإقليمية ويحدد أدوارها العملية في اللجان والتحويل.',
+      points: [
+        'إدراج «مصلحة حفظ الأرشيف» ضمن بنية المديريات الإقليمية (المادة 3).',
+        'عقد لجن أرشيف المحاكم مرتين سنوياً على الأقل بحضور المسؤول الإداري عن الأرشيف بالمديرية الإقليمية ورفع المحاضر.',
+        'مراقبة الأرشيف الوسيط المعد للتحويل للتحقق من مطابقة محتوى كل علبة لقائمة الجرد الموافقة لها.'
+      ]
+    },
+    {
+      id: 'l9', cat: 'دوريات ومناشير', title: 'منشور رئيس الحكومة رقم 2/2024',
+      meta: '4 مارس 2024 • تنظيم عمليات إتلاف الأرشيف العمومي',
+      summary: 'إصلاح عملي صادر استجابة لتوصيات المجلس الأعلى للحسابات لتنظيم الإتلاف بجميع الإدارات.',
+      points: [
+        'يشمل إدارات الدولة والجماعات الترابية والمؤسسات والمقاولات العمومية.',
+        'يُبرز إرادة الحكومة في رفع الجمود عن مساطر الإتلاف القانوني المنظم.'
+      ]
+    },
+    {
+      id: 'l10', cat: 'دوريات ومناشير', title: 'دوريات التفعيل والولوج والتداول والإتلاف (قطاع العدل)',
+      meta: 'الدورية المشتركة م.9 (300.22) + ضوابط الولوج + التداول + إعداد الإتلاف',
+      summary: 'مجموعة الدوريات التطبيقية التي تضبط العمل اليومي بين المحاكم والمديريات ومراكز الحفظ الجهوية.',
+      points: [
+        'الدورية المشتركة للفقرة 1 من المادة 9 (300.22): تفعيل الفرز والانتقاء بعد انتهاء المدة الوسيطة.',
+        'دورية ضوابط ولوج المراكز الجهوية والمستودعات: تقييد الولوج وحفظ السجلات والأمن.',
+        'منشور ضوابط تداول الأرشيف بين المحاكم والمراكز الجهوية للحفظ، ومنشور إعداد وثائق الإتلاف.'
+      ]
+    },
+    {
+      id: 'l11', cat: 'معايير تقنية', title: 'المعياران NM ISO 15489-1 و ISAD(G)',
+      meta: 'إدارة السجلات والوصف الأرشيفي الدولي',
+      summary: 'المرجعيتان الدوليتان المعتمدتان في أدلة أرشيف المغرب لتدبير الوثائق ووصف الأرصدة.',
+      points: [
+        'NM ISO 15489-1 (2001/2016): مبادئ إنشاء الوثائق وضبطها وتصنيفها وحفظها وتتبعها طيلة دورة حياتها.',
+        'ISAD(G) (المجلس الدولي للأرشيف، 2000): الوصف الأرشيفي الموحد متعدد المستويات من العام إلى الخاص لتسهيل إعداد أدوات البحث والتبادل.'
+      ]
+    },
+    {
+      id: 'l12', cat: 'معايير تقنية', title: 'المعيار NM ISO 11799 (شروط التخزين المادي)',
+      meta: 'متطلبات تخزين وثائق الأرشيف والمكتبات على المدى البعيد',
+      summary: 'المعيار المرجعي لتجهيز المستودعات والتحكم في المناخ الداخلي ومقاومة عوامل التلف.',
+      points: [
+        'الورق: درجة حرارة مستقرة حول 18° مئوية ورطوبة نسبية بين 45% و55% (≈50%).',
+        'الوقاية المعمارية: إبعاد المبنى عن مخاطر الفيضانات، عزل التخزين عن الاستقبال، رفوف معدنية مقاومة للصدأ، ومنع أشعة الشمس المباشرة.',
+        'مكافحة عوامل التلف: البيولوجية (عفن، حشرات، قوارض)، الكيميائية (حموضة الورق، أكسدة الأحبار)، والفيزيائية (تقلب الحرارة والرطوبة والغبار).'
+      ]
+    }
+  ];
+
+  // ---- 24 MCQ Exam Questions ----
+  var EXAM_BANK = [
+    { cat: 'القانون 69.99', q: 'ما هو الأجل القانوني العام للاطلاع على الأرشيف العمومي حسب المادة 16 من القانون 69.99؟', opts: ['15 سنة', '30 سنة', '50 سنة', '60 سنة'], ans: 1, exp: 'تنص المادة 16 من القانون 69.99 على أن الأجل العام لإتاحة الأرشيف العمومي للاطلاع هو 30 سنة.' },
+    { cat: 'القانون 69.99', q: 'ما هو أجل الاطلاع على المساطر القضائية والمساطر التمهيدية المتعلقة بها حسب المادة 17.2 من القانون 69.99؟', opts: ['30 سنة من تاريخ الحكم', '50 سنة من تاريخ الإيداع', '60 سنة من تاريخ الوثيقة', '100 سنة من تاريخ الميلاد'], ans: 2, exp: 'المادة 17.2 تحدد 60 سنة من تاريخ الوثيقة بالنسبة للدفاع الوطني والسياسة الخارجية وأمن الدولة والمساطر القضائية والمساطر التمهيدية والحياة الخاصة.' },
+    { cat: 'القانون 69.99', q: 'كم يبلغ أجل الاطلاع على أصول العدول والموثقين وسجلات الحالة المدنية وملفات الموظفين؟', opts: ['60 سنة من تاريخ الوثيقة', '75 سنة من الإغلاق', '100 سنة من تاريخ الميلاد', 'لا تُتاح أبداً'], ans: 2, exp: 'تنص المادة 17.1 من القانون 69.99 على أجل 100 سنة ابتداء من تاريخ الميلاد.' },
+    { cat: 'القانون 69.99', q: 'ما العقوبة المنصوص عليها في المادة 35 من القانون 69.99 ضد موظف أتلف أرشيفاً عمومياً في عهدته ولو دون قصد تدليسي؟', opts: ['غرامة مالية فقط', 'الحبس من شهر إلى سنة', 'الحبس من 3 إلى 6 سنوات', 'السجن المؤبد'], ans: 2, exp: 'المادة 35 تعاقب بالحبس من 3 إلى 6 سنوات على إتلاف أو اختلاس أو سرقة أرشيف عمومي موضوع في عهدة الموظف بحكم وظيفته ولو بدون قصد تدليسي.' },
+    { cat: 'القانون 69.99', q: 'إلى أي فصل من القانون الجنائي تحيل المادة 36 من القانون 69.99 عند إفشاء السر المهني للأرشيف؟', opts: ['الفصل 241', 'الفصل 446', 'الفصل 505', 'الفصل 360'], ans: 1, exp: 'تحيل المادة 36 صراحة على عقوبات الفصل 446 من القانون الجنائي المتعلق بإفشاء السر المهني.' },
+    { cat: 'القانون 69.99', q: 'تقرر المادة 3 من القانون 69.99 أن الأرشيف العام:', opts: ['قابل للتفويت بترخيص وزاري', 'قابل للتقادم بعد 30 سنة', 'غير قابل للتقادم أو التفويت', 'يُباع بالمزاد بعد الفرز'], ans: 2, exp: 'المادة 3 تقر قاعدة آمرة: الأرشيف العمومي غير قابل للتقادم ولا للتفويت.' },
+    { cat: 'المراسيم والمساطر', q: 'ما هي المادة من المرسوم 2.17.618 (الميثاق الوطني للاتمركز الإداري) التي تستثني قطاع العدل؟', opts: ['المادة 12', 'المادة 28', 'المادة 46', 'المادة 60'], ans: 2, exp: 'المادة 46 من المرسوم 2.17.618 (ج.ر 6738) تستثني صراحة قطاعات العدل والأوقاف والدفاع والأمن الداخلي.' },
+    { cat: 'المراسيم والمساطر', q: 'كم عدد نسخ «بيان الإتلاف» و«محضر عملية الإتلاف» وفق المواد 12–14 من المرسوم 2.14.267؟', opts: ['نسخة واحدة لكل منهما', 'نسختان للبيان ونسختان للمحضر', '3 نسخ للبيان ونسخة للمحضر', '4 نسخ للبيان و4 للمحضر'], ans: 1, exp: 'بيان الإتلاف يُعدّ في نسختين مؤشّرتين من أرشيف المغرب، ومحضر الإتلاف يُحرّر في نسختين موقّعتين.' },
+    { cat: 'المراسيم والمساطر', q: 'كم عدد نسخ «بيان التسليم» عند التحويل النهائي للأرشيف إلى أرشيف المغرب (م.15 من 2.14.267)؟', opts: ['نسخة واحدة', 'نسختان', '3 نسخ (1 للمحيل و2 لأرشيف المغرب)', '5 نسخ'], ans: 2, exp: 'يُعدّ بيان التسليم في 3 نسخ: تحتفظ الجهة المحيلة بواحدة وتُرسل اثنتان إلى أرشيف المغرب.' },
+    { cat: 'المراسيم والمساطر', q: 'من يتحمل مصاريف نقل الأرشيف النهائي إلى مؤسسة أرشيف المغرب وفق المادة 18 من المرسوم 2.14.267؟', opts: ['مؤسسة أرشيف المغرب', 'الجهة المحيلة للأرشيف', 'وزارة المالية مباشرة', 'مناصفة بين الطرفين'], ans: 1, exp: 'تنص المادة 18 صراحة على أن مصاريف النقل تقع على عاتق الجهة المحيلة.' },
+    { cat: 'المراسيم والمساطر', q: 'ما الإجراء الإلزامي عند انتهاء مهام مسؤول أو انتقاله حسب المادة 23 من المرسوم 2.14.267؟', opts: ['إتلاف المسودات فورياً', 'إعداد محضر تسليم الوثائق يوقّعه المغادر والوافد', 'إرسال الوثائق لأرشيف المغرب فوراً', 'الاكتفاء بتسليم المفاتيح'], ans: 1, exp: 'المادة 23 تُلزم بتحرير محضر تسليم الوثائق يوقّعه المسؤول المغادر والمسؤول الوافد، ويُحفظ بصفة دائمة في السلسلة 9144.' },
+    { cat: 'المراسيم والمساطر', q: 'ماذا أضاف المرسوم 2.19.871 (5 فبراير 2021) المعدّل للمرسوم 2.14.267؟', opts: ['إلغاء لجان الأرشيف', 'إتاحة إبرام اتفاقيات-إطار مباشرة مع أرشيف المغرب للجماعات والمؤسسات العمومية', 'تقليص أجل الاطلاع إلى 10 سنوات', 'إحداث مراكز الحفظ الجهوية'], ans: 1, exp: 'عدّل المادة 1 لتمكين الجماعات الترابية والمؤسسات والمقاولات العمومية من إبرام اتفاقيات-إطار مباشرة مع أرشيف المغرب.' },
+    { cat: '300.22 و301.22', q: 'من يوقّع القرار المشترك رقم 300.22 (31 مارس 2022) الخاص بالأرشيف القضائي؟', opts: ['وزير العدل وحده', 'وزير العدل ووزير الداخلية', 'وزير العدل + الرئيس المنتدب لـ CSPJ + رئيس النيابة العامة', 'رئيس الحكومة ومدير أرشيف المغرب'], ans: 2, exp: 'القرار 300.22 ثلاثي التوقيع بين السلطات القضائية ووزارة العدل.' },
+    { cat: '300.22 و301.22', q: 'من يتولى الكتابة الدائمة لـ«لجنة الأرشيف القضائي» في القرار المشترك 300.22؟', opts: ['أرشيف المغرب', 'مصلحة مستودعات الحفظ بوزارة العدل', 'كتابة ضبط محكمة النقض', 'مديرية الموارد البشرية'], ans: 1, exp: 'تنص المادة 2 من القرار 300.22 على أن مصلحة مستودعات الحفظ بوزارة العدل تتولى الكتابة الدائمة.' },
+    { cat: '300.22 و301.22', q: 'ما هي القاعدة التاريخية المشتركة في ملحقَي القرارين 300.22 و301.22؟', opts: ['إتلاف كل ما قبل 1970', 'تحويل أرشيف 1956–1961 مباشرة إلى أرشيف المغرب', 'رقمنة أرشيف 1980–2000 فقط', 'الاحتفاظ بأرشيف 1956 داخل المحاكم'], ans: 1, exp: 'ينص الملحقان معاً على التحويل المباشر لكل وثائق الفترة 1956–1961 إلى مؤسسة أرشيف المغرب.' },
+    { cat: '300.22 و301.22', q: 'ما هو مآل سجلات رسوم العدول (213.15) والسجل التجاري وعقود الشركات (410.54–410.61) في جدول 300.22؟', opts: ['إتلاف بعد 10 سنوات', 'إتلاف بعد 30 سنة', 'حفظ دائم', 'فرز عشوائي'], ans: 2, exp: 'تُصنَّف هذه السجلات ضمن الأرشيف ذي الحفظ الدائم لقيمتها الثبوتية والتاريخية.' },
+    { cat: '300.22 و301.22', q: 'ما هي مدة حفظ الوثائق المالية والمحاسبية (6100–6820) في جدول 301.22 وإلى أي نص تحيل؟', opts: ['5 عادي + 5 وسيط', '10 عادي + 10 وسيط', '15 سنة عادي + 15 سنة وسيط (إحالة على م.108 من القانون 62.99)', 'دائم بدون استثناء'], ans: 2, exp: 'يحيل الملحق الإداري 301.22 صراحة على المادة 108 من القانون 62.99: 15 سنة أرشيف عادي + 15 سنة أرشيف وسيط.' },
+    { cat: '300.22 و301.22', q: 'ما رمز «ملفات ومحاضر الإتلاف» في ملحق القرار 301.22 وما مآلها؟', opts: ['9143 — حفظ دائم للإثبات', '9145 — مؤقت', '5410 — فرز', '213.15 — قضائي'], ans: 0, exp: 'تندرج ملفات ومحاضر الإتلاف ضمن الرمز 9143 وتُحفظ بصفة دائمة لإثبات شرعية العمليات.' },
+    { cat: 'الحكامة والأرقام', q: 'كم عدد الهيئات العمومية التي أبرمت اتفاقيات-إطار مع أرشيف المغرب حسب تقرير المجلس الأعلى للحسابات 2023–2024؟', opts: ['600 من أصل 1,809', '120 من أصل 1,809', '6 فقط من أصل 1,809', '850 من أصل 1,809'], ans: 2, exp: 'سجّل تقرير المجلس الأعلى للحسابات إبرام 6 اتفاقيات-إطار فقط من أصل 1,809 هيئة عمومية.' },
+    { cat: 'الحكامة والأرقام', q: 'أي مركز حفظ جهوي أشار إليه تقرير المجلس الأعلى للحسابات باعتباره تجاوز طاقته الاستيعابية القصوى؟', opts: ['مركز العيون', 'مركز بني ملال', 'مركز طنجة', 'مركز زايو'], ans: 1, exp: 'أشار التقرير صراحة إلى تجاوز الطاقة الاستيعابية القصوى في مركز الحفظ ببني ملال.' },
+    { cat: 'الحكامة والأرقام', q: 'ما هو المنشور الذي أصدره رئيس الحكومة في 4 مارس 2024 استجابة لتوصيات المجلس الأعلى للحسابات؟', opts: ['منشور 15/2015', 'منشور 2/2024 حول تنظيم إتلاف الأرشيف', 'منشور 10/2020 حول الرقمنة', 'منشور 5/2019 حول الميزانية'], ans: 1, exp: 'أصدر رئيس الحكومة المنشور رقم 2/2024 بتاريخ 4 مارس 2024 لتنظيم عمليات إتلاف الأرشيف بالقطاع العام.' },
+    { cat: 'الحكامة والأرقام', q: 'حسب دورية المصالح اللاممركزة لوزارة العدل، ما دور مصلحة حفظ الأرشيف بالمديرية الإقليمية عند تحويل الأرشيف الوسيط؟', opts: ['تأشير بيان الإتلاف بدل أرشيف المغرب', 'مراقبة الأرشيف الوسيط للتحقق من مطابقة محتوى كل علبة لقائمة الجرد الموافقة لها', 'إصدار أحكام قضائية', 'إلغاء لجان المحاكم'], ans: 1, exp: 'تنص الدورية صراحة على مراقبة الأرشيف الوسيط المعد للتحويل للتحقق من مطابقة محتوى كل علبة لقائمة الجرد الموافقة لها، وحضور لجن أرشيف المحاكم مرتين/سنة.' },
+    { cat: 'المعايير التقنية', q: 'ما هي القيم المرجعية لدرجة الحرارة والرطوبة النسبية لحفظ الأرشيف الورقي وفق المعيار ISO 11799؟', opts: ['30°C و 80% رطوبة', '18°C و 45%–55% رطوبة نسبية', '5°C و 15% رطوبة', '25°C و 70% رطوبة'], ans: 1, exp: 'يوصي المعيار ISO 11799 بدرجة حرارة مستقرة حول 18° مئوية ورطوبة نسبية بين 45% و55% لحماية الورق من الجفاف والعفن.' },
+    { cat: 'المعايير التقنية', q: 'ما هو مجال كل من المعيارين الدوليين ISO 15489 و ISAD(G) على التوالي؟', opts: ['كلاهما للمباني فقط', 'إدارة السجلات والوثائق / الوصف الأرشيفي العام', 'التوقيع الإلكتروني / إطفاء الحريق', 'المحاسبة / الصفقات'], ans: 1, exp: 'ISO 15489 خاص بإدارة السجلات والوثائق (Records Management)، وISAD(G) هو المعيار الدولي العام للوصف الأرشيفي.' }
+  ];
+
+  // ---- Oral Interview Questions (16) ----
+  var INTERVIEW_QS = [
+    { cat: 'الحكامة والمديرية', q: 'هل تخضع المديرية الإقليمية لوزارة العدل للميثاق الوطني للاتمركز الإداري (المرسوم 2.17.618)؟ وما أثر ذلك على مصلحة حفظ الأرشيف؟', a: 'لا. تنص المادة 46 من المرسوم 2.17.618 صراحة على استثناء قطاع العدل (مع الأوقاف والدفاع والأمن الداخلي). لذلك تُنظَّم المديرية الإقليمية ومصلحة حفظ الأرشيف (المادة 3 من قرار المصالح اللاممركزة) بنصوص قطاعية خاصة: المرسوم 2.22.400، القرار 1501.22، والمرسوم 2.22.81 لتفويض السلطة والإمضاء.' },
+    { cat: 'الحكامة والمديرية', q: 'كيف تنسق كرئيس مصلحة حفظ الأرشيف بين المديرية الإقليمية، لجان أرشيف المحاكم، مصلحة مستودعات الحفظ، وأرشيف المغرب؟', a: 'على المستوى القضائي: أحضر لجان أرشيف المحاكم (≥2/سنة) وأراقب مطابقة علب الأرشيف الوسيط لقوائم الجرد قبل التحويل (دورية المصالح اللاممركزة + القرار 300.22). على المستوى الإداري: أعمل ضمن اللجنة الجهوية للحفظ (م.7 من 301.22) وأرفع المحاضر للإدارة المركزية (مصلحة مستودعات الحفظ). ومع أرشيف المغرب: ألتزم بالتأشيرات القبلية للفرز والإتلاف والتحويل النهائي عبر القنوات المؤسساتية.' },
+    { cat: 'القانون 69.99 والزجر', q: 'ما هي آجال الاطلاع القانونية على الأرشيف العام حسب القانون 69.99؟', a: 'الأجل العام 30 سنة (م.16). ويُرفع إلى 60 سنة من تاريخ الوثيقة للدفاع والأمن والسياسة الخارجية والمساطر القضائية والتمهيدية والحياة الخاصة (م.17.2). ويصل إلى 100 سنة من تاريخ الميلاد للملفات الطبية وملفات الموظفين وأصول العدول والموثقين والحالة المدنية (م.17.1)، مع استثناء البحث العلمي بموافقة الجهة المنتِجة (م.18).' },
+    { cat: 'القانون 69.99 والزجر', q: 'ما هي المسؤولية الجنائية المترتبة عن إتلاف أرشيف عمومي دون مسطرة أو إفشاء سر مهني؟', a: 'المادة 35 تعاقب بالحبس من 3 إلى 6 سنوات على إتلاف أو اختلاس أو سرقة أرشيف في عهدة الموظف بحكم وظيفته ولو بدون قصد تدليسي. المادة 36 تحيل على الفصل 446 من القانون الجنائي لإفشاء السر المهني. والمادة 37 تعاقب بالحبس من 2 إلى 10 سنوات على إفساد أو سرقة أرشيف داخل مصلحة عمومية للأرشيف.' },
+    { cat: 'المساطر والقراران', q: 'قارن بسرعة ودقة بين القرار المشترك 300.22 وقرار وزير العدل 301.22.', a: 'القرار 300.22 (ثلاثي التوقيع، ج.ر 7103 ص 3870) يخص الأرشيف القضائي (لجنة الأرشيف القضائي + لجان المحاكم + سلاسل 100–600). والقرار 301.22 (وزاري، ص 3945) يخص الأرشيف الإداري للوزارة ومصالحها اللاممركزة (لجنة أرشيف الوزارة + المركزية + اللجان الجهوية + سلاسل 1000–9250). يشتركان في وتيرة ≥2 اجتماعات/سنة وقاعدة 1956–1961 للتحويل المباشر.' },
+    { cat: 'المساطر والقراران', q: 'اشرح مسطرة الإتلاف القانوني ومسطرة التحويل النهائي بالأرقام وعدد النسخ.', a: 'الإتلاف (م.12–14 من 2.14.267): بيان الإتلاف في نسختين مؤشّرتين من أرشيف المغرب + إشراف تقني + محضر إتلاف في نسختين موقعتين، مع استحضار منشور رئيس الحكومة 2/2024. التحويل النهائي (م.15–18): بيان التسليم في 3 نسخ + جذاذة داخلية + 4 بيانات خارجية للعلبة، ومصاريف النقل على الجهة المحيلة (م.18).' },
+    { cat: 'المساطر والقراران', q: 'ما هو مآل ملفات الموظفين (5410) والوثائق المالية والمحاسبية (6100–6820)؟', a: 'ملفات الموظفين (5410): حفظ دائم للشخصيات المؤثرة في تاريخ الوزارة، ولغيرهم طيلة المسار + سنتان عادي + 45 سنة وسيط قبل الفرز. والوثائق المالية (6100–6820): 15 سنة عادي + 15 سنة وسيط بإحالة صريحة على المادة 108 من القانون 62.99.' },
+    { cat: 'المساطر والقراران', q: 'انتقل موظف أو أُحيل على التقاعد وفي عهدته وثائق. ما الإجراء الواجب؟', a: 'إعداد محضر تسليم الوثائق والمهام إلزامياً يوقّعه المغادر والوافد طبقاً للمادة 23 من المرسوم 2.14.267، وحفظه بصفة دائمة في سلسلة 9144.' },
+    { cat: 'الأرقام والمراكز', q: 'كيف توظف خلاصات تقرير المجلس الأعلى للحسابات 2023–2024 لتبرير أولويات مشروعك؟', a: 'أُبرز أن التقرير سجّل فجوة حكامة وطنية (6/1809 اتفاقيات-إطار، 27% لجان، 47% وحدات، وانعقادان فقط للمجلس الوطني منذ 2017)، وعلى مستوى العدل تأخر تعميم المراكز الجهوية واكتظاظ مركز بني ملال؛ ما يثبت أن الأولوية ليست البناء فقط بل تفعيل اللجان والفرز والإتلاف القانوني المنظم (أسوة بإتلاف المجلس لـ 73,890 كلغ).' },
+    { cat: 'الأرقام والمراكز', q: 'ما هي المعايير التقنية التي تراقبها في مستودع الأرشيف لضمان السلامة الفيزيائية؟', a: 'أعتمد المعيار NM ISO 11799: حرارة مستقرة حول 18°C، رطوبة نسبية 45%–55%، منع الشمس المباشرة، رفوف معدنية مقاومة للصدأ، فصل التخزين عن الاستقبال، والوقاية من العوامل البيولوجية (العفن والحشرات) والكيميائية والفيزيائية، مع ضبط الولوج بسجل رسمي.' },
+    { cat: 'نوازل وقيادة', q: 'نازلة: تسرب ماء ليلاً إلى مستودع الأرشيف بالمحكمة وأتلف جزءاً من الملفات. ما أول 4 إجراءات تتخذها؟', a: '1) تأمين المكان وفصل الكهرباء والبدء بالإنقاذ والتجفيف دون رمي أي وثيقة. 2) معاينة ميدانية موثقة بالصور ومحضر رسمي (م.10 من 300.22 أو م.13 من 301.22). 3) إشعار فوري للرؤساء التسلسليين ولمؤسسة أرشيف المغرب (م.24 من 2.14.267). 4) حصر الملفات المتضررة وتحيين خطة الطوارئ.' },
+    { cat: 'نوازل وقيادة', q: 'نازلة: طلب منك مسؤول محلي التخلص السريع من ملفات قديمة لكون المكان ضيقاً دون مراجعة الجدول الزمني أو أرشيف المغرب. كيف تتصرف؟', a: 'أرفض الإتلاف غير القانوني بلباقة مؤسساتية حازمة، وأذكّر بالمسؤولية الجنائية في المادة 35 من القانون 69.99 (3 إلى 6 سنوات حبساً ولو دون قصد تدليسي). وأقترح البديل القانوني السريع: جرد الأولويات، عرضها على اللجنة، إعداد بيان الإتلاف لطلب تأشيرة أرشيف المغرب، أو النقل المؤقت لفضاء بديل آمن.' },
+    { cat: 'نوازل وقيادة', q: 'نازلة: وصلتك شحنة علب أرشيف وسيط من محكمة تابعة للدائرة لكنها غير مرقمة ومحتواها لا يطابق قائمة الجرد. ماذا تفعل؟', a: 'أوقف الاستلام النهائي وأفعّل اختصاصي المنصوص عليه في دورية المصالح اللاممركزة (مراقبة مطابقة محتوى كل علبة لقائمة الجرد الموافقة لها). أحرر ملاحظة تقنية دقيقة وأنسّق مع لجنة أرشيف المحكمة لتصحيح الجرد والبيانات الخارجية الأربعة قبل الإدماج.' },
+    { cat: 'نوازل وقيادة', q: 'كيف توظف موارد المديرية الإقليمية بسطات (24 موظفاً، 66,060 م²، 17 سيارة، 36 دراجة) في مشروع 100 يوم؟', a: 'الشهر 1: زيارات تشخيصية للمحاكم وتقييم المخاطر باللوجستيك المتاح وتنسيق مع كتابات الضبط. الشهر 2: جرد بالأمتار الخطية، تفعيل اللجان، وإعداد أول دفعة فرز وإتلاف قانوني مؤشّر عليه. الشهر 3: لوحة قيادة شهرية بمؤشرات قابلة للقياس (الأمتار المعالَجة، المساحة المحررة، زمن الاسترجاع).' },
+    { cat: 'نوازل وقيادة', q: 'هل تغني الرقمنة عن الحفظ المادي للأرشيف القضائي؟ وما خطتك الواقعية للرقمنة؟', a: 'لا تغني عن الحفظ المادي للأصول الدائمة (الأحكام، العدول، السجل التجاري) لقيمتها الثبوتية والتاريخية. وخطتي تعتمد قاعدة «الفرز والوصف وفق ISAD(G) أولاً ثم الرقمنة» بنسب مرحلية واقعية مرتبطة بخط الأساس والموارد، مع ضمان الأمن السيبراني والسر المهني.' },
+    { cat: 'نوازل وقيادة', q: 'ما أول ممارسة قيادية ستميّز أسلوبك كرئيس مصلحة حفظ الأرشيف خلال الأسبوع الأول؟', a: 'إرساء ثقافة التوثيق والعمل التشاركي: محضر تسليم مهام دقيق (م.23)، اجتماع تشخيصي مع فريق المصلحة لتوزيع الأدوار بوضوح، وإعداد خريطة مخاطر سريعة للمستودعات ذات الأولوية القصوى.' }
+  ];
+
+  // ---- Conflicts ----
+  var CONFLICTS = [
+    {
+      severity: 'high', badge: 'تعارض رقمي — يحتاج حسم تشخيصي',
+      title: '1. تضارب مؤشر الرقمنة في مسودات المشروع الداخلية',
+      aLabel: 'المراجع الأساسية في الملفات الأولى',
+      aVal: 'هدف رقمنة 80% خلال سنتين (خفض زمن الاسترجاع بـ 50% خلال سنة، رضا 90%، تكوين 100% خلال 18 شهراً).',
+      bLabel: 'مسودة «بلا عنوان.pdf»',
+      bVal: 'هدف رقمنة 70% خلال 3 سنوات (مع خفض التلف والضياع بـ 80%).',
+      stance: 'الموقف الآمن في المقابلة: لا تجزم برقم واحد كالتزام مسبق دون خط أساس؛ قدّم هدفاً مرحلياً واقعياً مرتبطاً بالتشخيص الأولي وبالموارد المتاحة.'
+    },
+    {
+      severity: 'med', badge: 'قيد التحقق — لا تُحفظ كمرجع وحيد',
+      title: '2. أرقام دوريات غير متوفرة بنصها الكامل بعد',
+      aLabel: 'دوريات قيد التحقق',
+      aVal: 'الدوريات المشار إليها بالأرقام: 15/2015، 2/2016، و362/2023.',
+      bLabel: 'دوريات ومناشير مؤكدة ومتوفرة',
+      bVal: 'منشور رئيس الحكومة 2/2024 (4 مارس 2024) + الدوريات المرفقة (ضوابط الولوج، المادة 9 من 300.22، المصالح اللاممركزة، تداول الأرشيف، وإعداد الإتلاف).',
+      stance: 'الموقف الآمن: استشهد بالنصوص المؤكدة والمقروءة بالكامل، وتجنّب الاستناد إلى رقم دورية لم تطلع على نصها الكامل.'
+    },
+    {
+      severity: 'med', badge: 'اختلاف إسناد في الجريدة الرسمية',
+      title: '3. رقم الجريدة الرسمية لنشر القانون 69.99',
+      aLabel: 'النسخة الرسمية لرئاسة النيابة العامة (يناير 2020)',
+      aVal: 'الجريدة الرسمية عدد 5586 بتاريخ 2 ذي الحجة 1428 (13 دجنبر 2007)، ص 4068.',
+      bLabel: 'بعض الملخصات الثانوية',
+      bVal: 'الجريدة الرسمية عدد 5588 بتاريخ 20 دجنبر 2007.',
+      stance: 'الموقف الآمن: اعتمد الإسناد الرسمي (ج.ر 5586 – 13 دجنبر 2007، ص 4068) مع وعي بوجود هذا اللبس في بعض الملخصات.'
+    },
+    {
+      severity: 'med', badge: 'تحسين شكلي قبل العرض',
+      title: '4. تداخلات قالب العرض التقديمي السابق (PPTX)',
+      aLabel: 'الحالة المرصودة في الملف القديم',
+      aVal: 'وجود مسميات قالب سابق، تداخلات بصرية في العناوين، وترقيم مكرر لمشروع (02).',
+      bLabel: 'المطلوب قبل أي تقديم رسمي',
+      bVal: 'تنظيف العرض وتوحيد الهوية البصرية والأرقام مع سجل التعارضات الحالي.',
+      stance: 'الموقف الآمن: لا تُسلّم نسخة PPTX القديمة قبل مراجعة الشرائح وتصحيح الترقيم والعناوين.'
+    }
+  ];
+
+  // ---- App State ----
+  var checkedMap = loadState('ajp_checked_v1', {});
+  var masteryMap = loadState('ajp_mastery_v1', {});
+  var bestExamScore = loadState('ajp_best_exam_v2', null);
+  var activeLibCat = 'all';
+  var activeQCat = 'all';
+  var currentQIndex = 0;
+
+  // Exam State
+  var activeExamCat = 'all';
+  var examOnlyWrong = false;
+  var examIndex = 0;
+  var examAnswers = {}; // bankIdx -> selected opt idx
+
+  // ---- Navigation ----
+  var navBtns = document.querySelectorAll('.nav-btn');
+  var tabPanels = document.querySelectorAll('.tab-panel');
+  navBtns.forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      var tab = btn.getAttribute('data-tab');
+      navBtns.forEach(function(b) { b.classList.remove('active'); });
+      tabPanels.forEach(function(p) { p.classList.remove('active'); });
+      btn.classList.add('active');
+      var target = document.getElementById('tab-' + tab);
+      if (target) target.classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  });
+
+  // ---- Render Lessons ----
+  function renderModules() {
+    var wrap = document.getElementById('modulesContainer');
+    var q = document.getElementById('lessonSearch').value.trim().toLowerCase();
+    var totalItems = 0, doneItems = 0;
+    var openIds = {};
+    wrap.querySelectorAll('.module-card.open').forEach(function(el) {
+      openIds[el.getAttribute('data-mid')] = true;
+    });
+    if (Object.keys(openIds).length === 0 && !wrap.dataset.init) {
+      openIds['m1'] = true;
+      wrap.dataset.init = '1';
+    }
+
+    MODULES.forEach(function(m) {
+      m.items.forEach(function(_, i) {
+        totalItems++;
+        if (checkedMap[m.id + '_' + i]) doneItems++;
+      });
+    });
+
+    var filtered = MODULES.filter(function(m) {
+      if (!q) return true;
+      var hay = (m.title + ' ' + m.goal + ' ' + m.lessonPoints.join(' ') + ' ' + m.items.join(' ') + ' ' + m.tip).toLowerCase();
+      return hay.indexOf(q) !== -1;
+    });
+
+    var empty = document.getElementById('lessonsEmpty');
+    if (filtered.length === 0) {
+      wrap.innerHTML = '';
+      empty.style.display = 'block';
+    } else {
+      empty.style.display = 'none';
+      wrap.innerHTML = filtered.map(function(m) {
+        var modDone = 0;
+        var itemsHtml = m.items.map(function(txt, i) {
+          var key = m.id + '_' + i;
+          var isChecked = !!checkedMap[key];
+          if (isChecked) modDone++;
+          return '<label class="check-item ' + (isChecked ? 'checked' : '') + '">' +
+            '<input type="checkbox" data-key="' + key + '" ' + (isChecked ? 'checked' : '') + '>' +
+            '<span>' + txt + '</span></label>';
+        }).join('');
+        var allDone = modDone === m.items.length;
+        var isOpen = !!openIds[m.id] || !!q;
+        var lessonHtml = '<div class="lesson-brief"><h4>خلاصة الدرس المرجعي</h4><ul>' +
+          m.lessonPoints.map(function(p) { return '<li>' + p + '</li>'; }).join('') +
+          '</ul></div>';
+        return '<div class="module-card ' + (isOpen ? 'open' : '') + '" data-mid="' + m.id + '">' +
+          '<button type="button" class="module-head">' +
+            '<div class="module-title-group">' +
+              '<div class="module-num ' + (allDone ? 'done' : '') + '">' + (allDone ? '✓' : m.num) + '</div>' +
+              '<div><div class="module-title">الوحدة ' + m.num + ': ' + m.title + '</div>' +
+              '<div class="module-goal">' + m.goal + '</div></div>' +
+            '</div>' +
+            '<div class="module-meta">' +
+              '<span class="pill ' + (allDone ? 'pill-emerald' : 'pill-slate') + '">' + modDone + '/' + m.items.length + '</span>' +
+              '<svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>' +
+            '</div>' +
+          '</button>' +
+          '<div class="module-body">' +
+            lessonHtml +
+            '<div style="font-size:0.82rem; font-weight:800; color:var(--muted); margin-top:6px;">قائمة تحقق الإتقان:</div>' +
+            '<div class="checklist">' + itemsHtml + '</div>' +
+            '<div class="module-tip"><strong>تنبيه المقابلة:</strong> ' + m.tip + '</div>' +
+          '</div>' +
+        '</div>';
+      }).join('');
+
+      wrap.querySelectorAll('.module-head').forEach(function(head) {
+        head.addEventListener('click', function() {
+          head.closest('.module-card').classList.toggle('open');
+        });
+      });
+      wrap.querySelectorAll('input[type="checkbox"]').forEach(function(cb) {
+        cb.addEventListener('change', function() {
+          checkedMap[cb.getAttribute('data-key')] = cb.checked;
+          saveState('ajp_checked_v1', checkedMap);
+          renderModules();
+        });
+      });
+    }
+
+    var pct = totalItems > 0 ? Math.round((doneItems / totalItems) * 100) : 0;
+    var circ = 169.65;
+    document.getElementById('progressRingCircle').style.strokeDashoffset = String(circ - (circ * pct / 100));
+    document.getElementById('progressRingLabel').textContent = pct + '%';
+    document.getElementById('progressCountText').textContent = doneItems + ' / ' + totalItems + ' محور';
+    document.getElementById('headerProgressText').textContent = 'التقدم: ' + pct + '%';
+    document.getElementById('bestExamSummary').textContent = bestExamScore !== null ? ('أفضل اختبار: ' + bestExamScore + '%') : 'أفضل اختبار: لم يُنجز بعد';
+  }
+
+  document.getElementById('lessonSearch').addEventListener('input', renderModules);
+  document.getElementById('expandAllModulesBtn').addEventListener('click', function() {
+    document.querySelectorAll('.module-card').forEach(function(c) { c.classList.add('open'); });
+  });
+  document.getElementById('collapseAllModulesBtn').addEventListener('click', function() {
+    document.querySelectorAll('.module-card').forEach(function(c) { c.classList.remove('open'); });
+  });
+  document.getElementById('resetProgressBtn').addEventListener('click', function() {
+    checkedMap = {};
+    saveState('ajp_checked_v1', checkedMap);
+    renderModules();
+    showToast('تم تصفير تقدم الدروس');
+  });
+
+  // ---- Schedules ----
+  function renderSchedules() {
+    var q = document.getElementById('schedSearch').value.trim().toLowerCase();
+    var dec = document.getElementById('schedDecision').value;
+    var fate = document.getElementById('schedFate').value;
+    var filtered = SCHEDULES.filter(function(r) {
+      if (dec !== 'all' && r.dec !== dec) return false;
+      if (fate !== 'all' && r.fate !== fate) return false;
+      if (!q) return true;
+      var hay = (r.code + ' ' + r.dec + ' ' + r.title + ' ' + r.dur + ' ' + r.fate + ' ' + r.note).toLowerCase();
+      return hay.indexOf(q) !== -1;
+    });
+    document.getElementById('schedCount').textContent = 'عرض ' + filtered.length + ' من أصل ' + SCHEDULES.length + ' بند مرجعي';
+    var tbody = document.getElementById('schedTableBody');
+    var empty = document.getElementById('schedEmpty');
+    if (filtered.length === 0) {
+      tbody.innerHTML = '';
+      empty.style.display = 'block';
+      return;
+    }
+    empty.style.display = 'none';
+    tbody.innerHTML = filtered.map(function(r) {
+      var pillClass = r.fate === 'دائم' ? 'pill-emerald' : (r.fate === 'فرز' ? 'pill-blue' : 'pill-amber');
+      var fateLabel = r.fate === 'دائم' ? 'حفظ دائم' : (r.fate === 'فرز' ? 'فرز / انتقاء' : 'مؤقت / إتلاف');
+      return '<tr>' +
+        '<td><span class="code-tag">' + r.code + '</span></td>' +
+        '<td><span class="pill pill-slate">' + r.dec + '</span></td>' +
+        '<td><strong>' + r.title + '</strong></td>' +
+        '<td>' + r.dur + '</td>' +
+        '<td><span class="pill ' + pillClass + '">' + fateLabel + '</span></td>' +
+        '<td>' + r.note + '</td>' +
+      '</tr>';
+    }).join('');
+  }
+  document.getElementById('schedSearch').addEventListener('input', renderSchedules);
+  document.getElementById('schedDecision').addEventListener('change', renderSchedules);
+  document.getElementById('schedFate').addEventListener('change', renderSchedules);
+  document.getElementById('schedResetBtn').addEventListener('click', function() {
+    document.getElementById('schedSearch').value = '';
+    document.getElementById('schedDecision').value = 'all';
+    document.getElementById('schedFate').value = 'all';
+    renderSchedules();
+  });
+  document.querySelectorAll('#schedQuickChips .chip').forEach(function(chip) {
+    chip.addEventListener('click', function() {
+      document.getElementById('schedSearch').value = chip.getAttribute('data-quick');
+      renderSchedules();
+    });
+  });
+
+  // ---- Library ----
+  function renderLibrary() {
+    var q = document.getElementById('libSearch').value.trim().toLowerCase();
+    var filtered = LIBRARY.filter(function(item) {
+      if (activeLibCat !== 'all' && item.cat !== activeLibCat) return false;
+      if (!q) return true;
+      var hay = (item.title + ' ' + item.meta + ' ' + item.summary + ' ' + item.points.join(' ')).toLowerCase();
+      return hay.indexOf(q) !== -1;
+    });
+    var grid = document.getElementById('libraryGrid');
+    var empty = document.getElementById('libEmpty');
+    if (filtered.length === 0) {
+      grid.innerHTML = '';
+      empty.style.display = 'block';
+      return;
+    }
+    empty.style.display = 'none';
+    grid.innerHTML = filtered.map(function(item) {
+      var pill = item.cat === 'معايير تقنية' ? 'pill-blue' : (item.cat === 'دوريات ومناشير' ? 'pill-amber' : 'pill-emerald');
+      return '<div class="lib-card">' +
+        '<div>' +
+          '<span class="pill ' + pill + '" style="margin-bottom:8px;">' + item.cat + '</span>' +
+          '<h3>' + item.title + '</h3>' +
+          '<p class="lib-meta">' + item.meta + '</p>' +
+          '<p class="lib-summary" style="margin-top:8px;">' + item.summary + '</p>' +
+        '</div>' +
+        '<button type="button" class="btn btn-blue btn-sm" data-lib-id="' + item.id + '">عرض المواد والخلاصة</button>' +
+      '</div>';
+    }).join('');
+    grid.querySelectorAll('[data-lib-id]').forEach(function(btn) {
+      btn.addEventListener('click', function() {
+        var found = LIBRARY.find(function(x) { return x.id === btn.getAttribute('data-lib-id'); });
+        if (!found) return;
+        document.getElementById('modalTitle').textContent = found.title;
+        document.getElementById('modalMeta').textContent = found.meta;
+        document.getElementById('modalContent').innerHTML =
+          '<p style="font-size:0.89rem; color:var(--text-soft); margin-top:0;">' + found.summary + '</p>' +
+          '<ul class="modal-list">' + found.points.map(function(p) { return '<li>' + p + '</li>'; }).join('') + '</ul>';
+        document.getElementById('modalBackdrop').classList.add('open');
+      });
+    });
+  }
+  document.getElementById('libSearch').addEventListener('input', renderLibrary);
+  document.querySelectorAll('#libFilterChips .chip').forEach(function(chip) {
+    chip.addEventListener('click', function() {
+      document.querySelectorAll('#libFilterChips .chip').forEach(function(c) { c.classList.remove('active'); });
+      chip.classList.add('active');
+      activeLibCat = chip.getAttribute('data-cat');
+      renderLibrary();
+    });
+  });
+  function closeModal() { document.getElementById('modalBackdrop').classList.remove('open'); }
+  document.getElementById('modalCloseBtn').addEventListener('click', closeModal);
+  document.getElementById('modalBackdrop').addEventListener('click', function(e) {
+    if (e.target === e.currentTarget) closeModal();
+  });
+
+  // ---- Interactive MCQ Exam Engine ----
+  function getExamList() {
+    var base = EXAM_BANK.map(function(item, idx) { return { item: item, idx: idx }; });
+    if (activeExamCat !== 'all') {
+      base = base.filter(function(x) { return x.item.cat === activeExamCat; });
+    }
+    if (examOnlyWrong) {
+      base = base.filter(function(x) {
+        return examAnswers[x.idx] !== undefined && examAnswers[x.idx] !== x.item.ans;
+      });
+    }
+    return base;
+  }
+
+  function updateExamStats() {
+    var correct = 0, wrong = 0;
+    EXAM_BANK.forEach(function(item, idx) {
+      if (examAnswers[idx] !== undefined) {
+        if (examAnswers[idx] === item.ans) correct++;
+        else wrong++;
+      }
+    });
+    document.getElementById('examScoreLive').textContent = 'صحيح: ' + correct;
+    document.getElementById('examWrongLive').textContent = 'خطأ: ' + wrong;
+    document.getElementById('reviewWrongBtn').textContent = examOnlyWrong ? 'عرض كل الأسئلة' : ('مراجعة الأخطاء (' + wrong + ')');
+    var answeredTotal = correct + wrong;
+    if (answeredTotal >= 5) {
+      var pct = Math.round((correct / answeredTotal) * 100);
+      if (bestExamScore === null || pct > bestExamScore) {
+        bestExamScore = pct;
+        saveState('ajp_best_exam_v2', bestExamScore);
+      }
+    }
+    document.getElementById('examBestLive').textContent = bestExamScore !== null ? ('أفضل نتيجة: ' + bestExamScore + '%') : 'أفضل نتيجة: —';
+    document.getElementById('bestExamSummary').textContent = bestExamScore !== null ? ('أفضل اختبار: ' + bestExamScore + '%') : 'أفضل اختبار: لم يُنجز بعد';
+  }
+
+  function renderExam() {
+    updateExamStats();
+    var list = getExamList();
+    var area = document.getElementById('examQuestionArea');
+    if (list.length === 0) {
+      document.getElementById('examIndexPill').textContent = '0 / 0';
+      document.getElementById('examCatPill').textContent = examOnlyWrong ? 'لا توجد أخطاء' : '—';
+      document.getElementById('examQText').textContent = examOnlyWrong ? 'ممتاز! لا توجد أخطاء مسجّلة حالياً للمراجعة.' : 'لا توجد أسئلة في هذا التصنيف.';
+      document.getElementById('examOptionsWrap').innerHTML = '';
+      document.getElementById('examExplainBox').classList.remove('show');
+      return;
+    }
+    if (examIndex >= list.length) examIndex = 0;
+    if (examIndex < 0) examIndex = list.length - 1;
+
+    var entry = list[examIndex];
+    var q = entry.item;
+    var chosen = examAnswers[entry.idx];
+    var letters = ['أ', 'ب', 'ج', 'د'];
+
+    document.getElementById('examIndexPill').textContent = 'سؤال ' + (examIndex + 1) + ' / ' + list.length;
+    document.getElementById('examCatPill').textContent = q.cat;
+    document.getElementById('examQText').textContent = q.q;
+
+    var wrap = document.getElementById('examOptionsWrap');
+    wrap.innerHTML = q.opts.map(function(opt, i) {
+      var cls = '';
+      if (chosen !== undefined) {
+        if (i === q.ans) cls = 'correct';
+        else if (i === chosen) cls = 'wrong';
+      }
+      return '<button type="button" class="mcq-option ' + cls + '" data-opt="' + i + '" ' + (chosen !== undefined ? 'disabled' : '') + '>' +
+        '<span class="opt-letter">' + letters[i] + '</span><span>' + opt + '</span></button>';
+    }).join('');
+
+    wrap.querySelectorAll('.mcq-option').forEach(function(btn) {
+      btn.addEventListener('click', function() {
+        var sel = parseInt(btn.getAttribute('data-opt'), 10);
+        examAnswers[entry.idx] = sel;
+        renderExam();
+      });
+    });
+
+    var expBox = document.getElementById('examExplainBox');
+    if (chosen !== undefined) {
+      var prefix = chosen === q.ans ? 'إجابة صحيحة — ' : 'إجابة غير دقيقة — ';
+      expBox.innerHTML = '<strong>' + prefix + 'التعليل المرجعي:</strong> ' + q.exp;
+      expBox.classList.add('show');
+      document.getElementById('examAnsweredNote').textContent = chosen === q.ans ? 'ممتاز! انتقل للسؤال التالي.' : 'راجع التعليل ثم تابع.';
+    } else {
+      expBox.classList.remove('show');
+      document.getElementById('examAnsweredNote').textContent = 'اختر إجابة لعرض التعليل المرجعي';
+    }
+  }
+
+  document.querySelectorAll('#examCatChips .chip').forEach(function(chip) {
+    chip.addEventListener('click', function() {
+      document.querySelectorAll('#examCatChips .chip').forEach(function(c) { c.classList.remove('active'); });
+      chip.classList.add('active');
+      activeExamCat = chip.getAttribute('data-ecat');
+      examOnlyWrong = false;
+      examIndex = 0;
+      renderExam();
+    });
+  });
+  document.getElementById('examPrevBtn').addEventListener('click', function() { examIndex--; renderExam(); });
+  document.getElementById('examNextBtn').addEventListener('click', function() { examIndex++; renderExam(); });
+  document.getElementById('reviewWrongBtn').addEventListener('click', function() {
+    examOnlyWrong = !examOnlyWrong;
+    examIndex = 0;
+    renderExam();
+  });
+  document.getElementById('restartExamBtn').addEventListener('click', function() {
+    examAnswers = {};
+    examOnlyWrong = false;
+    examIndex = 0;
+    renderExam();
+    showToast('تم بدء جولة اختبار جديدة');
+  });
+
+  // ---- Interview Simulator ----
+  document.getElementById('togglePitchBtn').addEventListener('click', function() {
+    var g = document.getElementById('pitchGuide');
+    g.style.display = g.style.display === 'none' ? 'block' : 'none';
+  });
+
+  function getFilteredQuestions() {
+    if (activeQCat === 'all') return INTERVIEW_QS;
+    return INTERVIEW_QS.filter(function(q) { return q.cat === activeQCat; });
+  }
+  function renderInterview() {
+    var list = getFilteredQuestions();
+    if (list.length === 0) return;
+    if (currentQIndex >= list.length) currentQIndex = 0;
+    if (currentQIndex < 0) currentQIndex = list.length - 1;
+    var q = list[currentQIndex];
+    var qKey = INTERVIEW_QS.indexOf(q);
+    var st = masteryMap[qKey] || '';
+
+    document.getElementById('qCategoryBadge').textContent = q.cat + (st === 'ok' ? ' • مُتقَن ✓' : (st === 'rev' ? ' • للمراجعة' : ''));
+    document.getElementById('qIndexLabel').textContent = 'سؤال ' + (currentQIndex + 1) + ' / ' + list.length;
+    document.getElementById('qText').textContent = q.q;
+    document.getElementById('qAnswerText').textContent = q.a;
+    document.getElementById('answerBox').classList.remove('show');
+    document.getElementById('toggleAnswerBtn').textContent = 'إظهار الإجابة النموذجية';
+
+    var masteredCount = INTERVIEW_QS.filter(function(_, i) { return masteryMap[i] === 'ok'; }).length;
+    document.getElementById('interviewMasteryBadge').textContent = 'مُتقَن: ' + masteredCount + ' / ' + INTERVIEW_QS.length;
+  }
+
+  document.querySelectorAll('#qCatChips .chip').forEach(function(chip) {
+    chip.addEventListener('click', function() {
+      document.querySelectorAll('#qCatChips .chip').forEach(function(c) { c.classList.remove('active'); });
+      chip.classList.add('active');
+      activeQCat = chip.getAttribute('data-qcat');
+      currentQIndex = 0;
+      renderInterview();
+    });
+  });
+  document.getElementById('toggleAnswerBtn').addEventListener('click', function() {
+    var box = document.getElementById('answerBox');
+    var shown = box.classList.toggle('show');
+    this.textContent = shown ? 'إخفاء الإجابة' : 'إظهار الإجابة النموذجية';
+  });
+  document.getElementById('prevQBtn').addEventListener('click', function() { currentQIndex--; renderInterview(); });
+  document.getElementById('nextQBtn').addEventListener('click', function() { currentQIndex++; renderInterview(); });
+  document.getElementById('randomQBtn').addEventListener('click', function() {
+    var list = getFilteredQuestions();
+    if (list.length > 1) {
+      var next = currentQIndex;
+      while (next === currentQIndex) { next = Math.floor(Math.random() * list.length); }
+      currentQIndex = next;
+    }
+    renderInterview();
+  });
+  document.getElementById('markMasteredBtn').addEventListener('click', function() {
+    var q = getFilteredQuestions()[currentQIndex];
+    masteryMap[INTERVIEW_QS.indexOf(q)] = 'ok';
+    saveState('ajp_mastery_v1', masteryMap);
+    renderInterview();
+    showToast('تم تعليم السؤال كمُتقَن');
+  });
+  document.getElementById('markReviewBtn').addEventListener('click', function() {
+    var q = getFilteredQuestions()[currentQIndex];
+    masteryMap[INTERVIEW_QS.indexOf(q)] = 'rev';
+    saveState('ajp_mastery_v1', masteryMap);
+    renderInterview();
+    showToast('أُضيف السؤال للمراجعة');
+  });
+
+  // ---- Timer ----
+  var timerSeconds = 300;
+  var timerInterval = null;
+  function updateTimerDisplay() {
+    var m = Math.floor(timerSeconds / 60);
+    var s = timerSeconds % 60;
+    document.getElementById('timerDisplay').textContent = (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s;
+  }
+  function setTimerPreset(sec) {
+    clearInterval(timerInterval);
+    timerInterval = null;
+    timerSeconds = sec;
+    updateTimerDisplay();
+  }
+  document.getElementById('timerStartBtn').addEventListener('click', function() {
+    if (timerInterval) return;
+    timerInterval = setInterval(function() {
+      if (timerSeconds > 0) { timerSeconds--; updateTimerDisplay(); }
+      else { clearInterval(timerInterval); timerInterval = null; showToast('انتهى الوقت المحدد'); }
+    }, 1000);
+  });
+  document.getElementById('timerPauseBtn').addEventListener('click', function() {
+    clearInterval(timerInterval); timerInterval = null;
+  });
+  document.getElementById('timer5mBtn').addEventListener('click', function() { setTimerPreset(300); });
+  document.getElementById('timer2mBtn').addEventListener('click', function() { setTimerPreset(120); });
+
+  // ---- Charts & Calculator ----
+  function renderCharts() {
+    var judicialData = [
+      { label: 'محاكم ابتدائية', val: 88, max: 90, cls: 'blue' },
+      { label: 'مراكز قضائية', val: 83, max: 90, cls: '' },
+      { label: 'محاكم الاستئناف', val: 23, max: 90, cls: 'blue' },
+      { label: 'محاكم تجارية', val: 10, max: 90, cls: '' },
+      { label: 'محاكم إدارية', val: 10, max: 90, cls: '' },
+      { label: 'استئناف تجارية', val: 5, max: 90, cls: 'amber' },
+      { label: 'استئناف إدارية', val: 5, max: 90, cls: 'amber' }
+    ];
+    document.getElementById('judicialChart').innerHTML = judicialData.map(function(d) {
+      var w = Math.max(4, Math.round((d.val / d.max) * 100));
+      return '<div class="bar-row"><div class="bar-label"><span>' + d.label + '</span><span>' + d.val + '</span></div>' +
+        '<div class="bar-track"><div class="bar-fill ' + d.cls + '" style="width:' + w + '%"></div></div></div>';
+    }).join('');
+
+    var amData = [
+      { label: 'هيئات لها وحدة إدارية للأرشيف', pct: 47, text: '47%', cls: '' },
+      { label: 'أطر متخصصة بأرشيف المغرب (22 / 49)', pct: 45, text: '45%', cls: 'blue' },
+      { label: 'هيئات لها لجنة أرشيف', pct: 27, text: '27%', cls: 'amber' },
+      { label: 'اتفاقيات-إطار مبرمة (6 / 1,809)', pct: 1, text: '0.3%', cls: 'amber' }
+    ];
+    document.getElementById('amChart').innerHTML = amData.map(function(d) {
+      var w = Math.max(2, d.pct);
+      return '<div class="bar-row"><div class="bar-label"><span>' + d.label + '</span><span>' + d.text + '</span></div>' +
+        '<div class="bar-track"><div class="bar-fill ' + d.cls + '" style="width:' + w + '%"></div></div></div>';
+    }).join('');
+  }
+
+  function updateCalc() {
+    var boxes = Math.max(0, parseFloat(document.getElementById('calcBoxes').value) || 0);
+    var widthCm = Math.max(0.1, parseFloat(document.getElementById('calcWidth').value) || 10);
+    var shelfLen = Math.max(0.1, parseFloat(document.getElementById('calcShelfLen').value) || 1);
+    var shelvesPerBay = Math.max(1, parseInt(document.getElementById('calcShelvesPerBay').value, 10) || 6);
+
+    var linearMeters = boxes * (widthCm / 100);
+    var metersPerBay = shelfLen * shelvesPerBay;
+    var bays = metersPerBay > 0 ? Math.ceil(linearMeters / metersPerBay) : 0;
+    var boxesPerBay = Math.floor((metersPerBay * 100) / widthCm);
+
+    document.getElementById('resLinearMeters').textContent = linearMeters.toFixed(1) + ' م.خ';
+    document.getElementById('resBays').textContent = bays + ' خزانة';
+    document.getElementById('resBoxesPerBay').textContent = boxesPerBay + ' علبة';
+  }
+  ['calcBoxes', 'calcWidth', 'calcShelfLen', 'calcShelvesPerBay'].forEach(function(id) {
+    document.getElementById(id).addEventListener('input', updateCalc);
+  });
+
+  // ---- Conflicts ----
+  function renderConflicts() {
+    document.getElementById('conflictsContainer').innerHTML = CONFLICTS.map(function(c) {
+      return '<div class="conflict-card ' + (c.severity === 'high' ? 'high' : '') + '">' +
+        '<span class="pill ' + (c.severity === 'high' ? 'pill-red' : 'pill-amber') + '">' + c.badge + '</span>' +
+        '<h3>' + c.title + '</h3>' +
+        '<div class="conflict-compare">' +
+          '<div class="conflict-side"><strong>' + c.aLabel + ':</strong><br>' + c.aVal + '</div>' +
+          '<div class="conflict-side"><strong>' + c.bLabel + ':</strong><br>' + c.bVal + '</div>' +
+        '</div>' +
+        '<div class="conflict-stance">' + c.stance + '</div>' +
+      '</div>';
+    }).join('');
+  }
+
+  // ---- Init ----
+  applyTheme(currentTheme);
+  renderModules();
+  renderSchedules();
+  renderLibrary();
+  renderExam();
+  renderInterview();
+  renderCharts();
+  updateCalc();
+  renderConflicts();
+  updateTimerDisplay();
+})();
+</script>
+</body>
+</html>
