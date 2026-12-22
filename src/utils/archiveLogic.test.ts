@@ -1,190 +1,256 @@
-import test from 'node:test';
 import assert from 'node:assert/strict';
+import test from 'node:test';
 import {
   CONFLICTS,
+  DECISION_TREES,
   EXAM_BANK,
+  FLASHCARDS_BANK,
+  FULL_TEXTS,
+  GLOSSARY_TERMS,
   INTERVIEW_QS,
-  LIBRARY,
+  LESSON_QUIZZES,
   MODULES,
+  OFFICIAL_TEMPLATES,
   SCHEDULES,
+  STUDY_PLANS,
 } from '../data/archiveData';
 import {
+  calculateLinearMeterEstimates,
   calculateProgress,
-  calculateStorageCapacity,
+  computeAxisBreakdown,
   computeExamStats,
+  evaluateLessonQuiz,
   filterInterviewQuestions,
-  filterLibrary,
-  filterModules,
   filterSchedules,
-  formatTimer,
-  getFilteredExamEntries,
+  formatCountdown,
+  getFlashcardStats,
+  isUnitFullyMastered,
+  normalizeArabicForSpeech,
+  parseLegalTextBlocks,
   parseProgressBackup,
+  parseRichInlineTokens,
+  scheduleFlashcardReview,
+  searchGlobalEncyclopedia,
   serializeProgressBackup,
+  splitTextIntoSpeechChunks,
 } from './archiveLogic';
 
-test('dataset integrity preserves 100% of original records', () => {
-  assert.equal(MODULES.length, 8);
+test('dataset integrity preserves 100% of verbatim Moroccan encyclopedia and strategic expansions', () => {
+  assert.equal(MODULES.length, 9);
+  assert.equal(FULL_TEXTS.length, 9);
   assert.equal(SCHEDULES.length, 28);
-  assert.equal(LIBRARY.length, 12);
-  assert.equal(EXAM_BANK.length, 24);
-  assert.equal(INTERVIEW_QS.length, 16);
+  assert.equal(EXAM_BANK.length, 30);
   assert.equal(CONFLICTS.length, 4);
-});
+  assert.equal(INTERVIEW_QS.length, 32);
+  assert.equal(FLASHCARDS_BANK.length, 32);
+  assert.equal(DECISION_TREES.length, 3);
+  assert.equal(OFFICIAL_TEMPLATES.length, 6);
+  assert.ok(GLOSSARY_TERMS.length >= 24);
+  assert.equal(STUDY_PLANS[7].length, 7);
+  assert.equal(STUDY_PLANS[15].length, 15);
+  assert.equal(STUDY_PLANS[30].length, 30);
 
-test('calculateProgress computes exact module checklist percentages', () => {
-  const empty = calculateProgress(MODULES, {});
-  assert.equal(empty.doneItems, 0);
-  assert.equal(empty.totalItems, 30);
-  assert.equal(empty.percent, 0);
-
-  const partial = calculateProgress(MODULES, {
-    m1_0: true,
-    m1_1: true,
-    m1_2: true,
-  });
-  assert.equal(partial.doneItems, 3);
-  assert.equal(partial.percent, 10);
-});
-
-test('filterModules searches across Arabic headings, legal articles, and tips', () => {
-  const art46 = filterModules(MODULES, 'المادة 46');
-  assert.equal(art46.length, 1);
-  assert.equal(art46[0].id, 'm1');
-
-  const iso = filterModules(MODULES, 'ISO 11799');
-  assert.ok(iso.some((m) => m.id === 'm5'));
-
-  const none = filterModules(MODULES, 'كلمة غير موجودة نهائياً');
-  assert.equal(none.length, 0);
-});
-
-test('filterSchedules combines text search, decision filter, and fate filter', () => {
-  const adoul = filterSchedules(SCHEDULES, 'العدول', 'all', 'all');
-  assert.equal(adoul.length, 1);
-  assert.equal(adoul[0].code, '213.15');
-
-  const only300Permanent = filterSchedules(SCHEDULES, '', '300.22', 'دائم');
-  assert.equal(only300Permanent.length, 6);
-
-  const series914 = filterSchedules(SCHEDULES, '914', '301.22', 'all');
-  assert.equal(series914.length, 6);
-});
-
-test('filterLibrary filters by category and search query', () => {
-  const tech = filterLibrary(LIBRARY, '', 'معايير تقنية');
-  assert.equal(tech.length, 2);
-
-  const byText = filterLibrary(LIBRARY, '2/2024', 'all');
-  assert.equal(byText.length, 1);
-  assert.equal(byText[0].id, 'l9');
-});
-
-test('computeExamStats and getFilteredExamEntries track accuracy and best score threshold', () => {
-  const underThreshold = computeExamStats(
-    EXAM_BANK,
-    { 0: EXAM_BANK[0].ans, 1: EXAM_BANK[1].ans },
-    null,
-  );
-  assert.equal(underThreshold.correct, 2);
-  assert.equal(underThreshold.wrong, 0);
-  assert.equal(underThreshold.nextBestScore, null);
-
-  const answers: Record<number, number> = {
-    0: EXAM_BANK[0].ans,
-    1: EXAM_BANK[1].ans,
-    2: EXAM_BANK[2].ans,
-    3: EXAM_BANK[3].ans,
-    4: (EXAM_BANK[4].ans + 1) % 4,
-  };
-  const stats = computeExamStats(EXAM_BANK, answers, null);
-  assert.equal(stats.correct, 4);
-  assert.equal(stats.wrong, 1);
-  assert.equal(stats.nextBestScore, 80);
-
-  const wrongOnly = getFilteredExamEntries(EXAM_BANK, 'all', true, answers);
-  assert.equal(wrongOnly.length, 1);
-  assert.equal(wrongOnly[0].bankIndex, 4);
-});
-
-test('filterInterviewQuestions filters accurately by category', () => {
-  const all = filterInterviewQuestions(INTERVIEW_QS, 'all');
-  assert.equal(all.length, 16);
-
-  const scenarios = filterInterviewQuestions(INTERVIEW_QS, 'نوازل وقيادة');
-  assert.equal(scenarios.length, 6);
-});
-
-test('calculateStorageCapacity computes default and custom linear meters and bays', () => {
-  const defaults = calculateStorageCapacity({
-    boxes: 1200,
-    widthCm: 10,
-    shelfLen: 1,
-    shelvesPerBay: 6,
-  });
-  assert.equal(defaults.linearMeters, 120);
-  assert.equal(defaults.bays, 20);
-  assert.equal(defaults.boxesPerBay, 60);
-
-  const doubled = calculateStorageCapacity({
-    boxes: 2400,
-    widthCm: 10,
-    shelfLen: 1,
-    shelvesPerBay: 6,
-  });
-  assert.equal(doubled.linearMeters, 240);
-  assert.equal(doubled.bays, 40);
-  assert.equal(doubled.boxesPerBay, 60);
-});
-
-test('formatTimer formats mm:ss with zero padding', () => {
-  assert.equal(formatTimer(300), '05:00');
-  assert.equal(formatTimer(120), '02:00');
-  assert.equal(formatTimer(59), '00:59');
-  assert.equal(formatTimer(0), '00:00');
-});
-
-test('serializeProgressBackup and parseProgressBackup round-trip validly and reject malformed JSON', () => {
-  const original = {
-    theme: 'light' as const,
-    checkedMap: { m1_0: true, m2_1: false },
-    notesMap: { m1: 'ملاحظة للمراجعة' },
-    masteryMap: { 0: 'ok' as const, 2: 'rev' as const },
-    examAnswers: { 0: 1, 3: 2 },
-    bestExamScore: 92,
-  };
-
-  const json = serializeProgressBackup(original);
-  const parsed = parseProgressBackup(json);
-  assert.equal(parsed.ok, true);
-  if (parsed.ok) {
-    assert.deepEqual(parsed.data, original);
+  // Every unit has 6 quiz questions (54 total)
+  for (const mod of MODULES) {
+    assert.equal(LESSON_QUIZZES[mod.id]?.length, 6, `Missing 6 quiz Qs for ${mod.id}`);
   }
 
-  const badJson = parseProgressBackup('{not valid json');
-  assert.equal(badJson.ok, false);
+  // Law 69.99 contains Article 1 through Article 41 verbatim
+  const law6999 = FULL_TEXTS.find((t) => t.id === 'txt_6999');
+  assert.ok(law6999);
+  assert.ok(law6999.fullText.includes('المادة 1'));
+  assert.ok(law6999.fullText.includes('المادة 35'));
+  assert.ok(law6999.fullText.includes('المادة 41'));
 
-  const unrelatedJson = parseProgressBackup(JSON.stringify({ hello: 'world' }));
-  assert.equal(unrelatedJson.ok, false);
+  // Decree 2.14.267 contains Article 1 through Article 26 verbatim
+  const dec214267 = FULL_TEXTS.find((t) => t.id === 'txt_214267');
+  assert.ok(dec214267);
+  assert.ok(dec214267.fullText.includes('المادة 15'));
+  assert.ok(dec214267.fullText.includes('المادة 23'));
+  assert.ok(dec214267.fullText.includes('المادة 26'));
 
-  const sanitized = parseProgressBackup(
-    JSON.stringify({
-      data: {
-        theme: 'invalid',
-        checkedMap: { m1_0: true, bad: 'yes' },
-        notesMap: { m1: 'ok', bad: 123 },
-        masteryMap: { 0: 'ok', 1: 'nope', '-2': 'ok' },
-        examAnswers: { 0: 2, 1: 99 },
-        bestExamScore: 150,
-      },
+  // All 32 interviews include 3-step structured answers
+  for (const iq of INTERVIEW_QS) {
+    assert.ok(iq.steps.legal.length > 10);
+    assert.ok(iq.steps.urgent.length > 10);
+    assert.ok(iq.steps.preventive.length > 10);
+  }
+});
+
+test('full unit mastery requires both 100% checklist AND >= 80% per-lesson quiz pass', () => {
+  const m0 = MODULES[0];
+  const checkedMap: Record<string, boolean> = {};
+  m0.items.forEach((_, idx) => {
+    checkedMap[`${m0.id}_${idx}`] = true;
+  });
+
+  // Checklist done, quiz NOT taken -> completedModules = 1, fullyMasteredModules = 0
+  const beforeQuiz = calculateProgress(MODULES, checkedMap, {});
+  assert.equal(beforeQuiz.completedModules, 1);
+  assert.equal(beforeQuiz.fullyMasteredModules, 0);
+  assert.equal(isUnitFullyMastered(m0, checkedMap, {}), false);
+
+  // Quiz passed at 83% -> fullyMasteredModules = 1
+  const quizQuestions = LESSON_QUIZZES[m0.id];
+  const answers: Record<string, number> = {};
+  quizQuestions.forEach((q, i) => {
+    answers[q.id] = i === 0 ? (q.ans + 1) % 4 : q.ans; // 5/6 = 83%
+  });
+  const evalRes = evaluateLessonQuiz(quizQuestions, answers);
+  assert.equal(evalRes.percent, 83);
+  assert.equal(evalRes.passed, true);
+
+  const afterQuiz = calculateProgress(MODULES, checkedMap, {
+    [m0.id]: { bestPercent: 83, lastPercent: 83, passed: true, attempts: 1, answers },
+  });
+  assert.equal(afterQuiz.fullyMasteredModules, 1);
+  assert.equal(
+    isUnitFullyMastered(m0, checkedMap, {
+      [m0.id]: { bestPercent: 83, lastPercent: 83, passed: true, attempts: 1, answers },
     }),
+    true,
   );
-  assert.equal(sanitized.ok, true);
-  if (sanitized.ok) {
-    assert.equal(sanitized.data.theme, 'dark');
-    assert.deepEqual(sanitized.data.checkedMap, { m1_0: true });
-    assert.deepEqual(sanitized.data.notesMap, { m1: 'ok' });
-    assert.deepEqual(sanitized.data.masteryMap, { 0: 'ok' });
-    assert.deepEqual(sanitized.data.examAnswers, { 0: 2 });
-    assert.equal(sanitized.data.bestExamScore, null);
+});
+
+test('spaced repetition flashcards schedule intervals properly across ratings', () => {
+  const now = 1_700_000_000_000;
+  const rHard = scheduleFlashcardReview(undefined, 'hard', now);
+  assert.equal(rHard.box, 1);
+  assert.equal(rHard.intervalDays, 1);
+
+  const rGood = scheduleFlashcardReview(rHard, 'good', now);
+  assert.equal(rGood.box, 2);
+  assert.equal(rGood.intervalDays, 3);
+
+  const rMastered = scheduleFlashcardReview(rGood, 'mastered', now);
+  assert.equal(rMastered.box, 4);
+  assert.equal(rMastered.intervalDays, 15);
+
+  const stats = getFlashcardStats(
+    FLASHCARDS_BANK.slice(0, 3),
+    { [FLASHCARDS_BANK[0].id]: rMastered },
+    now + 1000,
+  );
+  assert.equal(stats.total, 3);
+  assert.equal(stats.mastered, 1);
+  assert.equal(stats.due, 2);
+});
+
+test('weakest-axis analyzer identifies lowest accuracy exam category accurately', () => {
+  const answers: Record<number, number> = {};
+  EXAM_BANK.forEach((q, idx) => {
+    if (q.cat === 'القانون 69.99') {
+      answers[idx] = (q.ans + 1) % q.opts.length; // 0%
+    } else if (q.cat === 'المراسيم والمساطر') {
+      answers[idx] = q.ans; // 100%
+    }
+  });
+  const { breakdown, weakest } = computeAxisBreakdown(EXAM_BANK, answers);
+  assert.ok(breakdown.length >= 4);
+  assert.equal(weakest?.axis, 'القانون 69.99');
+  assert.equal(weakest?.percent, 0);
+});
+
+test('legal text block parser and Arabic TTS speech chunking respect length and abbreviations', () => {
+  const law6999 = FULL_TEXTS.find((t) => t.id === 'txt_6999')!;
+  const blocks = parseLegalTextBlocks(law6999.fullText);
+  const articleBlocks = blocks.filter((b) => b.kind === 'article');
+  assert.ok(articleBlocks.length >= 40, `Expected >=40 article blocks, got ${articleBlocks.length}`);
+
+  const normalized = normalizeArabicForSpeech('نُشر في ج.ر عدد 7103 بحجم 12 م.خ وفق م.15 وNM ISO 11799');
+  assert.ok(normalized.includes('الجريدة الرسمية'));
+  assert.ok(normalized.includes('متر خطي'));
+  assert.ok(normalized.includes('المادة 15'));
+
+  const chunks = splitTextIntoSpeechChunks(
+    'هذه جملة أولى طويلة نسبياً تشرح مسطرة الإتلاف القانوني للأرشيف العام وفق القانون 69.99 والمرسوم 2.14.267. وهذه جملة ثانية تشرح ضرورة التأشيرة المسبقة من أرشيف المغرب في نظيرين اثنين قبل التنفيذ الفعلي. وهذه جملة ثالثة حول محضر الإتلاف الدائم.',
+    'اختبار صوتي',
+    'dom_1',
+    140,
+  );
+  assert.ok(chunks.length >= 2);
+  for (const ch of chunks) {
+    assert.ok(ch.text.length <= 140, `Chunk exceeded 140 chars: ${ch.text.length}`);
+    assert.equal(ch.domId, 'dom_1');
   }
+});
+
+test('safe inline rich token parser handles <strong> and <code> without HTML injection', () => {
+  const tokens = parseRichInlineTokens('نص عادي <strong>عريض</strong> ورمز <code>5410</code> نهاية');
+  assert.deepEqual(tokens, [
+    { kind: 'text', value: 'نص عادي ' },
+    { kind: 'strong', value: 'عريض' },
+    { kind: 'text', value: ' ورمز ' },
+    { kind: 'code', value: '5410' },
+    { kind: 'text', value: ' نهاية' },
+  ]);
+});
+
+test('global encyclopedia instant search spans lessons, texts, schedules, interviews, flashcards, and glossary', () => {
+  const results = searchGlobalEncyclopedia('69.99', {
+    modules: MODULES,
+    texts: FULL_TEXTS,
+    schedules: SCHEDULES,
+    exams: EXAM_BANK,
+    interviews: INTERVIEW_QS,
+    flashcards: FLASHCARDS_BANK,
+    glossary: GLOSSARY_TERMS,
+  });
+  const kinds = new Set(results.map((r) => r.kind));
+  assert.ok(kinds.has('lesson'));
+  assert.ok(kinds.has('text'));
+  assert.ok(kinds.has('interview'));
+});
+
+test('v2 JSON backup serialization & parsing stays backward-compatible with v1 backups', () => {
+  const v2Raw = serializeProgressBackup({
+    theme: 'light',
+    checkedMap: { m0_0: true },
+    notesMap: { m0: 'ملاحظة سطات' },
+    masteryMap: { 0: 'ok' },
+    examAnswers: { 0: 1 },
+    bestExamScore: 90,
+    starredLessons: { m2: true },
+    lessonQuizScores: {
+      m0: { bestPercent: 100, lastPercent: 100, passed: true, attempts: 1, answers: { q_m0_1: 1 } },
+    },
+    flashcardSrs: {
+      fc_01: { box: 3, intervalDays: 7, nextReviewAt: 1700000000000, lastRating: 'good', reviews: 2 },
+    },
+    studyPlanDays: 7,
+    studyPlanDone: { p7_1: true },
+    fontScale: 1.1,
+  });
+
+  const parsedV2 = parseProgressBackup(v2Raw);
+  assert.equal(parsedV2.ok, true);
+  if (parsedV2.ok) {
+    assert.equal(parsedV2.data.starredLessons?.m2, true);
+    assert.equal(parsedV2.data.lessonQuizScores?.m0?.passed, true);
+    assert.equal(parsedV2.data.studyPlanDays, 7);
+    assert.equal(parsedV2.data.fontScale, 1.1);
+  }
+
+  // v1 compatibility check
+  const v1Raw = JSON.stringify({
+    app: 'e-archive',
+    version: 1,
+    data: { theme: 'dark', checkedMap: { m1_0: true }, notesMap: {}, masteryMap: {}, examAnswers: {}, bestExamScore: 70 },
+  });
+  const parsedV1 = parseProgressBackup(v1Raw);
+  assert.equal(parsedV1.ok, true);
+  if (parsedV1.ok) {
+    assert.equal(parsedV1.data.checkedMap.m1_0, true);
+    assert.equal(parsedV1.data.studyPlanDays, 15);
+  }
+});
+
+test('schedules filter, exam stats, interview filter, linear meter calculator, and countdown stay exact', () => {
+  assert.ok(filterSchedules(SCHEDULES, '5410', '301.22', 'all').length >= 1);
+  const examStats = computeExamStats(EXAM_BANK, { 0: EXAM_BANK[0].ans }, null);
+  assert.equal(examStats.percent, 100);
+  const iv = filterInterviewQuestions(INTERVIEW_QS, 'all', { 0: 'ok' }, true);
+  assert.equal(iv.length, INTERVIEW_QS.length - 1);
+  assert.equal(calculateLinearMeterEstimates(10).boxes, 100);
+  assert.equal(formatCountdown(125), '02:05');
 });

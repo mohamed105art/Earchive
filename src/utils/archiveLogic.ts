@@ -1,25 +1,661 @@
 import type {
-  ExamCategory,
+  AudioChunk,
   ExamQuestion,
-  InterviewCategory,
+  FlashcardItem,
+  FlashcardRating,
+  FlashcardSrsRecord,
+  FullLegalText,
+  GlobalSearchResult,
+  GlossaryTerm,
   InterviewQuestion,
-  LibraryCategory,
-  LibraryReference,
-  ScheduleEntry,
-  ScheduleFate,
-  StorageCalcInput,
-  StorageCalcResult,
+  LessonQuizQuestion,
+  LessonQuizScore,
+  MasteryStatus,
+  RetentionSchedule,
+  StudyPlanDuration,
+  ThemeMode,
   TrainingModule,
 } from '../types/archive';
 
 export const STORAGE_KEYS = {
-  theme: 'ajp_theme_v2',
-  checked: 'ajp_checked_v1',
-  notes: 'ajp_notes_v1',
-  mastery: 'ajp_mastery_v1',
-  bestExam: 'ajp_best_exam_v2',
-  examAnswers: 'ajp_exam_answers_v1',
+  checked: 'arch_chk_v1',
+  notes: 'arch_notes_v1',
+  mastery: 'arch_mast_v1',
+  examAnswers: 'arch_exam_ans_v1',
+  bestExam: 'arch_exam_best_v1',
+  theme: 'arch_theme_v1',
+  starred: 'arch_starred_v2',
+  lessonQuizzes: 'arch_lesson_quizzes_v2',
+  flashcardSrs: 'arch_flashcards_srs_v2',
+  studyPlanDays: 'arch_study_plan_days_v2',
+  studyPlanDone: 'arch_study_plan_done_v2',
+  fontScale: 'arch_font_scale_v2',
 } as const;
+
+export const LESSON_PASS_THRESHOLD = 80;
+
+export interface ProgressBackupData {
+  theme: ThemeMode;
+  checkedMap: Record<string, boolean>;
+  notesMap: Record<string, string>;
+  masteryMap: Record<number, MasteryStatus>;
+  examAnswers: Record<number, number>;
+  bestExamScore: number | null;
+  starredLessons?: Record<string, boolean>;
+  lessonQuizScores?: Record<string, LessonQuizScore>;
+  flashcardSrs?: Record<string, FlashcardSrsRecord>;
+  studyPlanDays?: StudyPlanDuration;
+  studyPlanDone?: Record<string, boolean>;
+  fontScale?: number;
+}
+
+export interface ProgressBackupFile {
+  app: 'e-archive';
+  version: 1 | 2;
+  exportedAt: string;
+  data: ProgressBackupData;
+}
+
+export interface ProgressSummary {
+  totalItems: number;
+  doneItems: number;
+  completedModules: number;
+  fullyMasteredModules: number;
+  percent: number;
+}
+
+export function isUnitChecklistComplete(
+  module: TrainingModule,
+  checkedMap: Record<string, boolean>,
+): boolean {
+  return module.items.length > 0 && module.items.every((_, idx) => Boolean(checkedMap[`${module.id}_${idx}`]));
+}
+
+export function isUnitFullyMastered(
+  module: TrainingModule,
+  checkedMap: Record<string, boolean>,
+  lessonQuizScores: Record<string, LessonQuizScore> = {},
+): boolean {
+  const checklistDone = isUnitChecklistComplete(module, checkedMap);
+  const quizPassed = Boolean(lessonQuizScores[module.id]?.passed);
+  return checklistDone && quizPassed;
+}
+
+export function calculateProgress(
+  modules: TrainingModule[],
+  checkedMap: Record<string, boolean>,
+  lessonQuizScores: Record<string, LessonQuizScore> = {},
+): ProgressSummary {
+  let totalItems = 0;
+  let doneItems = 0;
+  let completedModules = 0;
+  let fullyMasteredModules = 0;
+
+  for (const mod of modules) {
+    let modDone = 0;
+    mod.items.forEach((_, idx) => {
+      totalItems += 1;
+      if (checkedMap[`${mod.id}_${idx}`]) {
+        doneItems += 1;
+        modDone += 1;
+      }
+    });
+    if (mod.items.length > 0 && modDone === mod.items.length) {
+      completedModules += 1;
+      if (lessonQuizScores[mod.id]?.passed) {
+        fullyMasteredModules += 1;
+      }
+    }
+  }
+
+  const percent = totalItems > 0 ? Math.round((doneItems / totalItems) * 100) : 0;
+  return { totalItems, doneItems, completedModules, fullyMasteredModules, percent };
+}
+
+export function evaluateLessonQuiz(
+  questions: LessonQuizQuestion[],
+  answers: Record<string, number>,
+): { correct: number; total: number; answered: number; percent: number; passed: boolean } {
+  const total = questions.length;
+  let answered = 0;
+  let correct = 0;
+  for (const q of questions) {
+    if (answers[q.id] !== undefined) {
+      answered += 1;
+      if (answers[q.id] === q.ans) {
+        correct += 1;
+      }
+    }
+  }
+  const percent = total > 0 ? Math.round((correct / total) * 100) : 0;
+  return {
+    correct,
+    total,
+    answered,
+    percent,
+    passed: total > 0 && answered === total && percent >= LESSON_PASS_THRESHOLD,
+  };
+}
+
+export function normalizeArabicText(input: string): string {
+  return input
+    .toLowerCase()
+    .replace(/[\u064B-\u0652]/g, '')
+    .replace(/[أإآ]/g, 'ا')
+    .replace(/ة/g, 'ه')
+    .replace(/ى/g, 'ي')
+    .trim();
+}
+
+export function stripRichTags(input: string): string {
+  return input.replace(/<\/?(strong|code|em|b|i)>/gi, '');
+}
+
+export interface RichInlineToken {
+  kind: 'text' | 'strong' | 'code';
+  value: string;
+}
+
+export function parseRichInlineTokens(input: string): RichInlineToken[] {
+  const tokens: RichInlineToken[] = [];
+  const regex = /<(strong|code)>([\s\S]*?)<\/\1>/gi;
+  let lastIndex = 0;
+  let match: RegExpExecArray | null;
+
+  while ((match = regex.exec(input)) !== null) {
+    if (match.index > lastIndex) {
+      tokens.push({ kind: 'text', value: input.slice(lastIndex, match.index) });
+    }
+    const tag = match[1].toLowerCase() === 'code' ? 'code' : 'strong';
+    tokens.push({ kind: tag, value: match[2] });
+    lastIndex = regex.lastIndex;
+  }
+
+  if (lastIndex < input.length) {
+    tokens.push({ kind: 'text', value: input.slice(lastIndex) });
+  }
+
+  return tokens;
+}
+
+export function estimateReadingMinutes(module: TrainingModule): number {
+  const plainText = [
+    module.intro,
+    module.tip,
+    ...module.sections.flatMap((s) => [s.h, ...s.pts.map(stripRichTags)]),
+    ...module.items,
+  ].join(' ');
+  const words = plainText.split(/\s+/).filter(Boolean).length;
+  return Math.max(2, Math.ceil(words / 165));
+}
+
+export interface LegalTextBlock {
+  kind: 'heading' | 'article' | 'paragraph';
+  label?: string;
+  text: string;
+}
+
+export function parseLegalTextBlocks(fullText: string): LegalTextBlock[] {
+  const lines = fullText
+    .split(/\n+/)
+    .map((line) => line.trim())
+    .filter(Boolean);
+
+  const blocks: LegalTextBlock[] = [];
+  for (const line of lines) {
+    if (/^(القسم|الباب|الفرع|الجزء|الملحق|أولاً|ثانياً|ثالثاً|رابعاً|المعيار|\d+\.)\s*/.test(line) && line.length < 130) {
+      blocks.push({ kind: 'heading', text: line });
+      continue;
+    }
+    const artMatch = line.match(/^(المادة\s+\d+(?:\s*مكرر)?)\s*[:\-–]?\s*(.*)$/);
+    if (artMatch) {
+      if (artMatch[2]) {
+        blocks.push({ kind: 'article', label: artMatch[1], text: artMatch[2] });
+      } else {
+        blocks.push({ kind: 'article', label: artMatch[1], text: '' });
+      }
+      continue;
+    }
+    const prev = blocks[blocks.length - 1];
+    if (prev && prev.kind === 'article' && !prev.text) {
+      prev.text = line;
+    } else if (prev && prev.kind === 'article' && prev.text.length < 600) {
+      prev.text = `${prev.text}\n${line}`;
+    } else {
+      blocks.push({ kind: 'paragraph', text: line });
+    }
+  }
+  return blocks;
+}
+
+export function normalizeArabicForSpeech(input: string): string {
+  return stripRichTags(input)
+    .replace(/ج\.ر/g, 'الجريدة الرسمية')
+    .replace(/م\.خ/g, 'متر خطي')
+    .replace(/م\.(\d+)/g, 'المادة $1')
+    .replace(/ق\.ج/g, 'القانون الجنائي')
+    .replace(/NM\s*ISO/gi, 'المعيار المغربي إيزو')
+    .replace(/ISO/gi, 'إيزو')
+    .replace(/CRAs?/g, 'مراكز الحفظ الجهوية')
+    .replace(/DGSSI/g, 'المديرية العامة لأمن نظم المعلومات')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+export function splitTextIntoSpeechChunks(
+  rawText: string,
+  title: string,
+  domId?: string,
+  maxLen = 195,
+): AudioChunk[] {
+  const cleaned = normalizeArabicForSpeech(rawText);
+  if (!cleaned) return [];
+
+  const sentences = cleaned.split(/(?<=[.!؟؛:\n])\s+/).filter(Boolean);
+  const chunks: AudioChunk[] = [];
+  let buffer = '';
+
+  const flush = () => {
+    const trimmed = buffer.trim();
+    if (trimmed) {
+      chunks.push({ text: trimmed, title, domId });
+    }
+    buffer = '';
+  };
+
+  for (const sentence of sentences) {
+    if (sentence.length > maxLen) {
+      flush();
+      const subParts = sentence.split(/(?<=[،,])\s+/);
+      let subBuf = '';
+      for (const part of subParts) {
+        if ((subBuf + ' ' + part).trim().length <= maxLen) {
+          subBuf = (subBuf + ' ' + part).trim();
+        } else {
+          if (subBuf) chunks.push({ text: subBuf, title, domId });
+          if (part.length <= maxLen) {
+            subBuf = part;
+          } else {
+            const words = part.split(' ');
+            let wBuf = '';
+            for (const w of words) {
+              if ((wBuf + ' ' + w).trim().length <= maxLen) {
+                wBuf = (wBuf + ' ' + w).trim();
+              } else {
+                if (wBuf) chunks.push({ text: wBuf, title, domId });
+                wBuf = w;
+              }
+            }
+            subBuf = wBuf;
+          }
+        }
+      }
+      if (subBuf) chunks.push({ text: subBuf, title, domId });
+      continue;
+    }
+
+    if ((buffer + ' ' + sentence).trim().length <= maxLen) {
+      buffer = (buffer + ' ' + sentence).trim();
+    } else {
+      flush();
+      buffer = sentence;
+    }
+  }
+  flush();
+
+  return chunks;
+}
+
+export function filterSchedules(
+  schedules: RetentionSchedule[],
+  query: string,
+  decisionFilter: string,
+  fateFilter: string,
+): RetentionSchedule[] {
+  const q = normalizeArabicText(query);
+  return schedules.filter((row) => {
+    const matchesDecision = decisionFilter === 'all' || row.dec === decisionFilter;
+    const matchesFate = fateFilter === 'all' || row.fate === fateFilter;
+    const matchesQuery =
+      !q ||
+      normalizeArabicText(`${row.code} ${row.title} ${row.dur} ${row.fate} ${row.note}`).includes(q);
+    return matchesDecision && matchesFate && matchesQuery;
+  });
+}
+
+export interface ExamStats {
+  answered: number;
+  correct: number;
+  wrong: number;
+  percent: number;
+  nextBestScore: number | null;
+}
+
+export function computeExamStats(
+  bank: ExamQuestion[],
+  examAnswers: Record<number, number>,
+  currentBestScore: number | null,
+): ExamStats {
+  let answered = 0;
+  let correct = 0;
+  bank.forEach((q, idx) => {
+    if (examAnswers[idx] !== undefined) {
+      answered += 1;
+      if (examAnswers[idx] === q.ans) {
+        correct += 1;
+      }
+    }
+  });
+  const wrong = answered - correct;
+  const percent = answered > 0 ? Math.round((correct / answered) * 100) : 0;
+  const nextBestScore =
+    answered > 0 && (currentBestScore === null || percent > currentBestScore)
+      ? percent
+      : currentBestScore;
+
+  return { answered, correct, wrong, percent, nextBestScore };
+}
+
+export interface AxisScoreSummary {
+  axis: string;
+  correct: number;
+  answered: number;
+  total: number;
+  percent: number;
+}
+
+export function computeAxisBreakdown(
+  bank: ExamQuestion[],
+  examAnswers: Record<number, number>,
+): { breakdown: AxisScoreSummary[]; weakest: AxisScoreSummary | null } {
+  const map = new Map<string, { correct: number; answered: number; total: number }>();
+
+  bank.forEach((q, idx) => {
+    const entry = map.get(q.cat) ?? { correct: 0, answered: 0, total: 0 };
+    entry.total += 1;
+    if (examAnswers[idx] !== undefined) {
+      entry.answered += 1;
+      if (examAnswers[idx] === q.ans) {
+        entry.correct += 1;
+      }
+    }
+    map.set(q.cat, entry);
+  });
+
+  const breakdown: AxisScoreSummary[] = Array.from(map.entries()).map(([axis, stats]) => ({
+    axis,
+    correct: stats.correct,
+    answered: stats.answered,
+    total: stats.total,
+    percent: stats.answered > 0 ? Math.round((stats.correct / stats.answered) * 100) : 0,
+  }));
+
+  const answeredAxes = breakdown.filter((b) => b.answered > 0);
+  const weakest =
+    answeredAxes.length > 0
+      ? [...answeredAxes].sort((a, b) => a.percent - b.percent || b.answered - a.answered)[0]
+      : null;
+
+  return { breakdown, weakest };
+}
+
+const SRS_BOX_DAYS = [1, 3, 7, 15, 30] as const;
+
+export function scheduleFlashcardReview(
+  prev: FlashcardSrsRecord | undefined,
+  rating: FlashcardRating,
+  nowMs: number = Date.now(),
+): FlashcardSrsRecord {
+  const currentBox = prev?.box ?? 1;
+  let nextBox = currentBox;
+
+  if (rating === 'hard') {
+    nextBox = 1;
+  } else if (rating === 'good') {
+    nextBox = Math.min(5, currentBox + 1);
+  } else {
+    nextBox = Math.min(5, Math.max(3, currentBox + 2));
+  }
+
+  const intervalDays = SRS_BOX_DAYS[nextBox - 1];
+  const nextReviewAt = nowMs + intervalDays * 24 * 60 * 60 * 1000;
+
+  return {
+    box: nextBox,
+    intervalDays,
+    nextReviewAt,
+    lastRating: rating,
+    reviews: (prev?.reviews ?? 0) + 1,
+  };
+}
+
+export function getFlashcardStats(
+  cards: FlashcardItem[],
+  srsMap: Record<string, FlashcardSrsRecord>,
+  nowMs: number = Date.now(),
+): { total: number; due: number; mastered: number; hard: number; reviewed: number } {
+  let due = 0;
+  let mastered = 0;
+  let hard = 0;
+  let reviewed = 0;
+
+  for (const card of cards) {
+    const rec = srsMap[card.id];
+    if (!rec) {
+      due += 1;
+      continue;
+    }
+    reviewed += 1;
+    if (rec.nextReviewAt <= nowMs) {
+      due += 1;
+    }
+    if (rec.lastRating === 'mastered' || rec.box >= 4) {
+      mastered += 1;
+    }
+    if (rec.lastRating === 'hard') {
+      hard += 1;
+    }
+  }
+
+  return { total: cards.length, due, mastered, hard, reviewed };
+}
+
+export function filterInterviewQuestions(
+  questions: InterviewQuestion[],
+  category: string,
+  masteryMap: Record<number, MasteryStatus>,
+  reviewOnly: boolean,
+): Array<{ item: InterviewQuestion; bankIndex: number }> {
+  return questions
+    .map((item, bankIndex) => ({ item, bankIndex }))
+    .filter(({ item, bankIndex }) => {
+      if (category !== 'all' && item.cat !== category) return false;
+      if (reviewOnly && masteryMap[bankIndex] === 'ok') return false;
+      return true;
+    });
+}
+
+export function searchGlobalEncyclopedia(
+  query: string,
+  datasets: {
+    modules: TrainingModule[];
+    texts: FullLegalText[];
+    schedules: RetentionSchedule[];
+    exams: ExamQuestion[];
+    interviews: InterviewQuestion[];
+    flashcards: FlashcardItem[];
+    glossary: GlossaryTerm[];
+  },
+  limit = 28,
+): GlobalSearchResult[] {
+  const q = normalizeArabicText(query);
+  if (q.length < 2) return [];
+
+  const results: GlobalSearchResult[] = [];
+
+  for (const mod of datasets.modules) {
+    const body = stripRichTags(
+      `${mod.title} ${mod.tag} ${mod.goal} ${mod.intro} ${mod.sections.map((s) => `${s.h} ${s.pts.join(' ')}`).join(' ')}`,
+    );
+    if (normalizeArabicText(body).includes(q)) {
+      results.push({
+        id: `res_mod_${mod.id}`,
+        kind: 'lesson',
+        kindLabel: `الوحدة ${mod.num}`,
+        title: mod.title,
+        snippet: mod.goal,
+        targetTab: 'lessons',
+        targetId: mod.id,
+      });
+    }
+  }
+
+  for (const txt of datasets.texts) {
+    const hay = normalizeArabicText(`${txt.title} ${txt.summary} ${txt.fullText}`);
+    if (hay.includes(q)) {
+      const rawIdx = normalizeArabicText(txt.fullText).indexOf(q);
+      const start = Math.max(0, rawIdx - 40);
+      const snippet =
+        rawIdx >= 0
+          ? txt.fullText.slice(start, start + 140).replace(/\s+/g, ' ')
+          : txt.summary;
+      results.push({
+        id: `res_txt_${txt.id}`,
+        kind: 'text',
+        kindLabel: 'نص قانوني كامل',
+        title: txt.title,
+        snippet,
+        targetTab: 'texts',
+        targetId: txt.id,
+        searchQuery: query.trim(),
+      });
+    }
+  }
+
+  for (const row of datasets.schedules) {
+    const hay = normalizeArabicText(`${row.code} ${row.title} ${row.dur} ${row.fate} ${row.note}`);
+    if (hay.includes(q)) {
+      results.push({
+        id: `res_sch_${row.code}_${row.dec}`,
+        kind: 'schedule',
+        kindLabel: `جدول ${row.dec}`,
+        title: `${row.code} — ${row.title}`,
+        snippet: `المدة: ${row.dur} · المآل: ${row.fate}`,
+        targetTab: 'schedules',
+        searchQuery: row.code,
+      });
+    }
+  }
+
+  for (let i = 0; i < datasets.interviews.length; i += 1) {
+    const iq = datasets.interviews[i];
+    const hay = normalizeArabicText(`${iq.cat} ${iq.q} ${iq.a} ${iq.steps.legal}`);
+    if (hay.includes(q)) {
+      results.push({
+        id: `res_iq_${iq.id}`,
+        kind: 'interview',
+        kindLabel: 'مقابلة ونوازل',
+        title: iq.q,
+        snippet: iq.steps.legal,
+        targetTab: 'interview',
+        targetId: iq.id,
+      });
+    }
+  }
+
+  for (let i = 0; i < datasets.exams.length; i += 1) {
+    const ex = datasets.exams[i];
+    const hay = normalizeArabicText(`${ex.cat} ${ex.q} ${ex.exp}`);
+    if (hay.includes(q)) {
+      results.push({
+        id: `res_ex_${i}`,
+        kind: 'exam',
+        kindLabel: 'اختبار QCM',
+        title: ex.q,
+        snippet: ex.exp,
+        targetTab: 'exams',
+        targetId: String(i),
+      });
+    }
+  }
+
+  for (const fc of datasets.flashcards) {
+    const hay = normalizeArabicText(`${fc.cat} ${fc.front} ${fc.back} ${fc.legalRef}`);
+    if (hay.includes(q)) {
+      results.push({
+        id: `res_fc_${fc.id}`,
+        kind: 'flashcard',
+        kindLabel: 'بطاقة ذكية',
+        title: fc.front,
+        snippet: fc.back.replace(/\n/g, ' · '),
+        targetTab: 'flashcards',
+        targetId: fc.id,
+      });
+    }
+  }
+
+  for (const term of datasets.glossary) {
+    const hay = normalizeArabicText(`${term.ar} ${term.fr} ${term.def} ${term.legalRef}`);
+    if (hay.includes(q)) {
+      results.push({
+        id: `res_gl_${term.id}`,
+        kind: 'glossary',
+        kindLabel: 'المعجم ع/ف',
+        title: `${term.ar} (${term.fr})`,
+        snippet: term.def,
+        targetTab: 'glossary',
+        searchQuery: term.ar,
+      });
+    }
+  }
+
+  return results.slice(0, limit);
+}
+
+export interface LinearMeterCalculation {
+  meters: number;
+  boxes: number;
+  pages: number;
+  weightKg: number;
+  shelvingUnits: number;
+}
+
+export function calculateLinearMeterEstimates(rawMeters: number): LinearMeterCalculation {
+  const meters = Number.isFinite(rawMeters) && rawMeters > 0 ? rawMeters : 0;
+  return {
+    meters,
+    boxes: Math.round(meters * 10),
+    pages: Math.round(meters * 9000),
+    weightKg: Math.round(meters * 45),
+    shelvingUnits: Math.ceil(meters / 6),
+  };
+}
+
+export function calculateStorageCapacity(input: {
+  boxes: number;
+  widthCm: number;
+  shelfLen: number;
+  shelvesPerBay: number;
+}): { linearMeters: number; bays: number; boxesPerBay: number } {
+  const boxes = Math.max(0, Number.isFinite(input.boxes) ? input.boxes : 0);
+  const widthCm = Math.max(1, Number.isFinite(input.widthCm) ? input.widthCm : 10);
+  const shelfLen = Math.max(0.5, Number.isFinite(input.shelfLen) ? input.shelfLen : 1);
+  const shelvesPerBay = Math.max(1, Math.floor(Number.isFinite(input.shelvesPerBay) ? input.shelvesPerBay : 6));
+
+  const linearMeters = (boxes * widthCm) / 100;
+  const boxesPerShelf = Math.max(1, Math.floor((shelfLen * 100) / widthCm));
+  const boxesPerBay = boxesPerShelf * shelvesPerBay;
+  const bays = boxes > 0 ? Math.ceil(boxes / boxesPerBay) : 0;
+
+  return { linearMeters, bays, boxesPerBay };
+}
+
+export function formatCountdown(totalSeconds: number): string {
+  const safe = Math.max(0, Math.floor(totalSeconds));
+  const mins = String(Math.floor(safe / 60)).padStart(2, '0');
+  const secs = String(safe % 60).padStart(2, '0');
+  return `${mins}:${secs}`;
+}
 
 export function loadLocalState<T>(key: string, fallback: T): T {
   if (typeof window === 'undefined' || !window.localStorage) {
@@ -40,259 +676,77 @@ export function saveLocalState<T>(key: string, value: T): void {
   try {
     window.localStorage.setItem(key, JSON.stringify(value));
   } catch {
-    // Ignore storage quota or privacy-mode errors gracefully
+    // Ignore storage quota / private mode failures gracefully
   }
-}
-
-export function moduleToPlainText(module: TrainingModule): string {
-  const pointsText = module.lessonPoints
-    .map((segments) => segments.map((s) => s.text).join(''))
-    .join(' ');
-  return `${module.title} ${module.goal} ${pointsText} ${module.items.join(' ')} ${module.tip}`.toLowerCase();
-}
-
-export function filterModules(modules: TrainingModule[], query: string): TrainingModule[] {
-  const q = query.trim().toLowerCase();
-  if (!q) return modules;
-  return modules.filter((m) => moduleToPlainText(m).includes(q));
-}
-
-export interface ProgressSummary {
-  totalItems: number;
-  doneItems: number;
-  percent: number;
-}
-
-export function calculateProgress(
-  modules: TrainingModule[],
-  checkedMap: Record<string, boolean>,
-): ProgressSummary {
-  let totalItems = 0;
-  let doneItems = 0;
-  for (const mod of modules) {
-    for (let i = 0; i < mod.items.length; i++) {
-      totalItems += 1;
-      if (checkedMap[`${mod.id}_${i}`]) {
-        doneItems += 1;
-      }
-    }
-  }
-  const percent = totalItems > 0 ? Math.round((doneItems / totalItems) * 100) : 0;
-  return { totalItems, doneItems, percent };
-}
-
-export function filterSchedules(
-  schedules: ScheduleEntry[],
-  query: string,
-  decision: 'all' | '300.22' | '301.22',
-  fate: 'all' | ScheduleFate,
-): ScheduleEntry[] {
-  const q = query.trim().toLowerCase();
-  return schedules.filter((r) => {
-    if (decision !== 'all' && r.dec !== decision) return false;
-    if (fate !== 'all' && r.fate !== fate) return false;
-    if (!q) return true;
-    const hay = `${r.code} ${r.dec} ${r.title} ${r.dur} ${r.fate} ${r.note}`.toLowerCase();
-    return hay.includes(q);
-  });
-}
-
-export function filterLibrary(
-  library: LibraryReference[],
-  query: string,
-  category: 'all' | LibraryCategory,
-): LibraryReference[] {
-  const q = query.trim().toLowerCase();
-  return library.filter((item) => {
-    if (category !== 'all' && item.cat !== category) return false;
-    if (!q) return true;
-    const hay = `${item.title} ${item.meta} ${item.summary} ${item.points.join(' ')}`.toLowerCase();
-    return hay.includes(q);
-  });
-}
-
-export interface IndexedExamEntry {
-  item: ExamQuestion;
-  bankIndex: number;
-}
-
-export function getFilteredExamEntries(
-  bank: ExamQuestion[],
-  category: 'all' | ExamCategory,
-  onlyWrong: boolean,
-  answers: Record<number, number>,
-): IndexedExamEntry[] {
-  let base: IndexedExamEntry[] = bank.map((item, bankIndex) => ({ item, bankIndex }));
-  if (category !== 'all') {
-    base = base.filter((entry) => entry.item.cat === category);
-  }
-  if (onlyWrong) {
-    base = base.filter(
-      (entry) =>
-        answers[entry.bankIndex] !== undefined && answers[entry.bankIndex] !== entry.item.ans,
-    );
-  }
-  return base;
-}
-
-export interface ExamStats {
-  correct: number;
-  wrong: number;
-  answered: number;
-  nextBestScore: number | null;
-}
-
-export function computeExamStats(
-  bank: ExamQuestion[],
-  answers: Record<number, number>,
-  prevBest: number | null,
-): ExamStats {
-  let correct = 0;
-  let wrong = 0;
-  bank.forEach((item, idx) => {
-    if (answers[idx] !== undefined) {
-      if (answers[idx] === item.ans) {
-        correct += 1;
-      } else {
-        wrong += 1;
-      }
-    }
-  });
-  const answered = correct + wrong;
-  let nextBestScore = prevBest;
-  if (answered >= 5) {
-    const pct = Math.round((correct / answered) * 100);
-    if (nextBestScore === null || pct > nextBestScore) {
-      nextBestScore = pct;
-    }
-  }
-  return { correct, wrong, answered, nextBestScore };
-}
-
-export function filterInterviewQuestions(
-  questions: InterviewQuestion[],
-  category: 'all' | InterviewCategory,
-): { item: InterviewQuestion; bankIndex: number }[] {
-  const indexed = questions.map((item, bankIndex) => ({ item, bankIndex }));
-  if (category === 'all') return indexed;
-  return indexed.filter((entry) => entry.item.cat === category);
-}
-
-export function calculateStorageCapacity(input: StorageCalcInput): StorageCalcResult {
-  const boxes = Math.max(0, Number.isFinite(input.boxes) ? input.boxes : 0);
-  const widthCm = Math.max(0.1, Number.isFinite(input.widthCm) && input.widthCm > 0 ? input.widthCm : 10);
-  const shelfLen = Math.max(0.1, Number.isFinite(input.shelfLen) && input.shelfLen > 0 ? input.shelfLen : 1);
-  const shelvesPerBay = Math.max(
-    1,
-    Number.isFinite(input.shelvesPerBay) && input.shelvesPerBay > 0
-      ? Math.floor(input.shelvesPerBay)
-      : 6,
-  );
-
-  const linearMeters = boxes * (widthCm / 100);
-  const metersPerBay = shelfLen * shelvesPerBay;
-  const bays = metersPerBay > 0 ? Math.ceil(linearMeters / metersPerBay) : 0;
-  const boxesPerBay = Math.floor((metersPerBay * 100) / widthCm);
-
-  return { linearMeters, bays, boxesPerBay };
-}
-
-export function formatTimer(totalSeconds: number): string {
-  const clamped = Math.max(0, Math.floor(totalSeconds));
-  const m = Math.floor(clamped / 60);
-  const s = clamped % 60;
-  return `${m < 10 ? '0' : ''}${m}:${s < 10 ? '0' : ''}${s}`;
-}
-
-export interface ProgressBackupData {
-  theme: 'dark' | 'light';
-  checkedMap: Record<string, boolean>;
-  notesMap: Record<string, string>;
-  masteryMap: Record<number, 'ok' | 'rev'>;
-  examAnswers: Record<number, number>;
-  bestExamScore: number | null;
-}
-
-export interface ProgressBackupFile {
-  app: string;
-  version: number;
-  exportedAt: string;
-  data: ProgressBackupData;
 }
 
 export function serializeProgressBackup(data: ProgressBackupData): string {
   const payload: ProgressBackupFile = {
-    app: 'منظومة الأرشيف | E-Archive',
-    version: 1,
+    app: 'e-archive',
+    version: 2,
     exportedAt: new Date().toISOString(),
     data,
   };
   return JSON.stringify(payload, null, 2);
 }
 
-export type ParseBackupResult =
-  | { ok: true; data: ProgressBackupData }
-  | { ok: false; error: string };
-
-export function parseProgressBackup(rawText: string): ParseBackupResult {
-  if (!rawText || !rawText.trim()) {
-    return { ok: false, error: 'الملف فارغ ولا يحتوي على بيانات صالحة.' };
-  }
-
+export function parseProgressBackup(
+  rawJson: string,
+): { ok: true; data: ProgressBackupData } | { ok: false; error: string } {
   let parsed: unknown;
   try {
-    parsed = JSON.parse(rawText);
+    parsed = JSON.parse(rawJson);
   } catch {
-    return { ok: false, error: 'تعذّر قراءة الملف؛ يرجى التأكد من أنه ملف JSON سليم.' };
+    return { ok: false, error: 'الملف المختار ليس بصيغة JSON صالحة.' };
   }
 
-  if (typeof parsed !== 'object' || parsed === null) {
+  if (!parsed || typeof parsed !== 'object') {
     return { ok: false, error: 'بنية ملف النسخة الاحتياطية غير صالحة.' };
   }
 
   const root = parsed as Record<string, unknown>;
-  const source =
-    typeof root.data === 'object' && root.data !== null
+  const container =
+    root.app === 'e-archive' && root.data && typeof root.data === 'object'
       ? (root.data as Record<string, unknown>)
       : root;
 
-  const hasRecognizedField =
-    'checkedMap' in source ||
-    'notesMap' in source ||
-    'masteryMap' in source ||
-    'examAnswers' in source ||
-    'bestExamScore' in source;
+  const hasRecognizedKey = [
+    'checkedMap',
+    'notesMap',
+    'masteryMap',
+    'examAnswers',
+    'bestExamScore',
+    'theme',
+    'starredLessons',
+    'lessonQuizScores',
+    'flashcardSrs',
+    'studyPlanDone',
+  ].some((k) => k in container);
 
-  if (!hasRecognizedField) {
+  if (!hasRecognizedKey) {
     return {
       ok: false,
-      error: 'هذا الملف لا يحتوي على بيانات تقدم خاصة بمنظومة الأرشيف.',
+      error: 'هذا الملف لا يحتوي على بيانات تقدم صالحة لمنظومة الأرشيف.',
     };
   }
 
-  const theme: 'dark' | 'light' = source.theme === 'light' ? 'light' : 'dark';
-
   const checkedMap: Record<string, boolean> = {};
-  if (typeof source.checkedMap === 'object' && source.checkedMap !== null) {
-    for (const [k, v] of Object.entries(source.checkedMap as Record<string, unknown>)) {
-      if (typeof v === 'boolean') {
-        checkedMap[k] = v;
-      }
+  if (container.checkedMap && typeof container.checkedMap === 'object') {
+    for (const [k, v] of Object.entries(container.checkedMap as Record<string, unknown>)) {
+      if (typeof v === 'boolean') checkedMap[k] = v;
     }
   }
 
   const notesMap: Record<string, string> = {};
-  if (typeof source.notesMap === 'object' && source.notesMap !== null) {
-    for (const [k, v] of Object.entries(source.notesMap as Record<string, unknown>)) {
-      if (typeof v === 'string') {
-        notesMap[k] = v;
-      }
+  if (container.notesMap && typeof container.notesMap === 'object') {
+    for (const [k, v] of Object.entries(container.notesMap as Record<string, unknown>)) {
+      if (typeof v === 'string') notesMap[k] = v;
     }
   }
 
-  const masteryMap: Record<number, 'ok' | 'rev'> = {};
-  if (typeof source.masteryMap === 'object' && source.masteryMap !== null) {
-    for (const [k, v] of Object.entries(source.masteryMap as Record<string, unknown>)) {
+  const masteryMap: Record<number, MasteryStatus> = {};
+  if (container.masteryMap && typeof container.masteryMap === 'object') {
+    for (const [k, v] of Object.entries(container.masteryMap as Record<string, unknown>)) {
       const idx = Number(k);
       if (Number.isInteger(idx) && idx >= 0 && (v === 'ok' || v === 'rev')) {
         masteryMap[idx] = v;
@@ -301,24 +755,88 @@ export function parseProgressBackup(rawText: string): ParseBackupResult {
   }
 
   const examAnswers: Record<number, number> = {};
-  if (typeof source.examAnswers === 'object' && source.examAnswers !== null) {
-    for (const [k, v] of Object.entries(source.examAnswers as Record<string, unknown>)) {
+  if (container.examAnswers && typeof container.examAnswers === 'object') {
+    for (const [k, v] of Object.entries(container.examAnswers as Record<string, unknown>)) {
       const idx = Number(k);
-      if (Number.isInteger(idx) && idx >= 0 && typeof v === 'number' && Number.isInteger(v) && v >= 0 && v <= 3) {
+      if (Number.isInteger(idx) && idx >= 0 && typeof v === 'number' && Number.isInteger(v) && v >= 0) {
         examAnswers[idx] = v;
       }
     }
   }
 
-  let bestExamScore: number | null = null;
-  if (
-    typeof source.bestExamScore === 'number' &&
-    Number.isFinite(source.bestExamScore) &&
-    source.bestExamScore >= 0 &&
-    source.bestExamScore <= 100
-  ) {
-    bestExamScore = Math.round(source.bestExamScore);
+  const bestExamScore =
+    typeof container.bestExamScore === 'number' &&
+    Number.isFinite(container.bestExamScore) &&
+    container.bestExamScore >= 0 &&
+    container.bestExamScore <= 100
+      ? Math.round(container.bestExamScore)
+      : null;
+
+  const theme: ThemeMode = container.theme === 'light' ? 'light' : 'dark';
+
+  const starredLessons: Record<string, boolean> = {};
+  if (container.starredLessons && typeof container.starredLessons === 'object') {
+    for (const [k, v] of Object.entries(container.starredLessons as Record<string, unknown>)) {
+      if (typeof v === 'boolean') starredLessons[k] = v;
+    }
   }
+
+  const lessonQuizScores: Record<string, LessonQuizScore> = {};
+  if (container.lessonQuizScores && typeof container.lessonQuizScores === 'object') {
+    for (const [k, v] of Object.entries(container.lessonQuizScores as Record<string, unknown>)) {
+      if (v && typeof v === 'object') {
+        const rec = v as Record<string, unknown>;
+        if (typeof rec.bestPercent === 'number' && typeof rec.passed === 'boolean') {
+          lessonQuizScores[k] = {
+            bestPercent: Math.min(100, Math.max(0, Math.round(rec.bestPercent))),
+            lastPercent: typeof rec.lastPercent === 'number' ? Math.round(rec.lastPercent) : Math.round(rec.bestPercent),
+            passed: rec.passed,
+            attempts: typeof rec.attempts === 'number' ? Math.max(1, Math.round(rec.attempts)) : 1,
+            answers: rec.answers && typeof rec.answers === 'object' ? (rec.answers as Record<string, number>) : {},
+          };
+        }
+      }
+    }
+  }
+
+  const flashcardSrs: Record<string, FlashcardSrsRecord> = {};
+  if (container.flashcardSrs && typeof container.flashcardSrs === 'object') {
+    for (const [k, v] of Object.entries(container.flashcardSrs as Record<string, unknown>)) {
+      if (v && typeof v === 'object') {
+        const rec = v as Record<string, unknown>;
+        if (
+          typeof rec.box === 'number' &&
+          typeof rec.nextReviewAt === 'number' &&
+          (rec.lastRating === 'hard' || rec.lastRating === 'good' || rec.lastRating === 'mastered')
+        ) {
+          flashcardSrs[k] = {
+            box: Math.min(5, Math.max(1, Math.round(rec.box))),
+            intervalDays: typeof rec.intervalDays === 'number' ? rec.intervalDays : 1,
+            nextReviewAt: rec.nextReviewAt,
+            lastRating: rec.lastRating,
+            reviews: typeof rec.reviews === 'number' ? rec.reviews : 1,
+          };
+        }
+      }
+    }
+  }
+
+  const studyPlanDays: StudyPlanDuration =
+    container.studyPlanDays === 7 || container.studyPlanDays === 15 || container.studyPlanDays === 30
+      ? container.studyPlanDays
+      : 15;
+
+  const studyPlanDone: Record<string, boolean> = {};
+  if (container.studyPlanDone && typeof container.studyPlanDone === 'object') {
+    for (const [k, v] of Object.entries(container.studyPlanDone as Record<string, unknown>)) {
+      if (typeof v === 'boolean') studyPlanDone[k] = v;
+    }
+  }
+
+  const fontScale =
+    typeof container.fontScale === 'number' && container.fontScale >= 0.85 && container.fontScale <= 1.35
+      ? Number(container.fontScale.toFixed(2))
+      : 1;
 
   return {
     ok: true,
@@ -329,6 +847,12 @@ export function parseProgressBackup(rawText: string): ParseBackupResult {
       masteryMap,
       examAnswers,
       bestExamScore,
+      starredLessons,
+      lessonQuizScores,
+      flashcardSrs,
+      studyPlanDays,
+      studyPlanDone,
+      fontScale,
     },
   };
 }

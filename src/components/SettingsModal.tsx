@@ -19,6 +19,10 @@ interface SettingsModalProps {
   onToggleTheme: () => void;
   doneItems: number;
   totalItems: number;
+  masteredUnits?: number;
+  totalUnits?: number;
+  masteredFlashcards?: number;
+  totalFlashcards?: number;
   notesCount: number;
   answeredExams: number;
   totalExams: number;
@@ -36,6 +40,10 @@ export function SettingsModal({
   onToggleTheme,
   doneItems,
   totalItems,
+  masteredUnits = 0,
+  totalUnits = 9,
+  masteredFlashcards = 0,
+  totalFlashcards = 32,
   notesCount,
   answeredExams,
   totalExams,
@@ -155,13 +163,29 @@ export function SettingsModal({
             <div className="text-xs font-extrabold text-slate-500 dark:text-slate-400 mb-3">
               ملخص البيانات المحفوظة محلياً
             </div>
-            <div className="grid grid-cols-2 gap-2.5 text-center">
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 text-center">
               <div className="rounded-lg bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 p-2.5">
                 <div className="font-mono-num text-base font-extrabold text-emerald-700 dark:text-emerald-400">
                   {doneItems} / {totalItems}
                 </div>
                 <div className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
                   محاور الدروس
+                </div>
+              </div>
+              <div className="rounded-lg bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 p-2.5">
+                <div className="font-mono-num text-base font-extrabold text-emerald-700 dark:text-emerald-400">
+                  {masteredUnits} / {totalUnits}
+                </div>
+                <div className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+                  وحدات مُتقَنة
+                </div>
+              </div>
+              <div className="rounded-lg bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 p-2.5">
+                <div className="font-mono-num text-base font-extrabold text-sky-700 dark:text-sky-400">
+                  {masteredFlashcards} / {totalFlashcards}
+                </div>
+                <div className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+                  البطاقات المتقنة
                 </div>
               </div>
               <div className="rounded-lg bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 p-2.5">
@@ -186,7 +210,7 @@ export function SettingsModal({
                   {masteredInterviews} / {totalInterviews}
                 </div>
                 <div className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
-                  أسئلة المقابلة المتقنة
+                  المقابلة والنوازل
                 </div>
               </div>
             </div>

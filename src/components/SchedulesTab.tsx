@@ -1,17 +1,27 @@
 import { RotateCcw, Search } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { SCHEDULE_QUICK_FILTERS } from '../data/archiveData';
 import type { ScheduleEntry, ScheduleFate } from '../types/archive';
 import { filterSchedules } from '../utils/archiveLogic';
 
 interface SchedulesTabProps {
   schedules: ScheduleEntry[];
+  initialSearch?: string;
+  focusNonce?: number;
 }
 
-export function SchedulesTab({ schedules }: SchedulesTabProps) {
-  const [query, setQuery] = useState('');
+export function SchedulesTab({ schedules, initialSearch = '', focusNonce }: SchedulesTabProps) {
+  const [query, setQuery] = useState(initialSearch);
   const [decision, setDecision] = useState<'all' | '300.22' | '301.22'>('all');
   const [fate, setFate] = useState<'all' | ScheduleFate>('all');
+
+  useEffect(() => {
+    if (initialSearch) {
+      setQuery(initialSearch);
+      setDecision('all');
+      setFate('all');
+    }
+  }, [initialSearch, focusNonce]);
 
   const filtered = useMemo(
     () => filterSchedules(schedules, query, decision, fate),

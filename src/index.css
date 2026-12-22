@@ -6,6 +6,7 @@
     --font-sans: "Cairo", "Tajawal", system-ui, -apple-system, sans-serif;
     --font-reading: "Tajawal", "Cairo", system-ui, -apple-system, sans-serif;
     --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    --reading-scale: 1;
   }
 
   html {
@@ -35,6 +36,11 @@
   font-family: var(--font-reading);
 }
 
+.reading-scaled {
+  font-size: calc(1rem * var(--reading-scale, 1));
+  line-height: 1.85;
+}
+
 .font-mono-num {
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
@@ -44,13 +50,39 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Hide scrollbar for clean horizontal tab strip on mobile */
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
 .no-scrollbar {
   -ms-overflow-style: none;
   scrollbar-width: none;
+}
+
+/* Active TTS voice reading highlight */
+.tts-speaking {
+  outline: 2px solid rgba(16, 185, 129, 0.72);
+  outline-offset: 4px;
+  background-color: rgba(16, 185, 129, 0.1) !important;
+  border-radius: 0.75rem;
+  transition: background-color 0.25s ease, outline-color 0.25s ease;
+}
+
+/* Clean print mode for official archival templates */
+@media print {
+  body {
+    background: #ffffff !important;
+    color: #0f172a !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .print-sheet {
+    box-shadow: none !important;
+    border: 1px solid #cbd5e1 !important;
+    background: #ffffff !important;
+    color: #0f172a !important;
+    break-inside: avoid;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

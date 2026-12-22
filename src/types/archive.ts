@@ -1,33 +1,56 @@
-export type ThemeMode = 'dark' | 'light';
-
 export type TabId =
   | 'lessons'
+  | 'texts'
   | 'schedules'
-  | 'library'
   | 'exams'
+  | 'flashcards'
   | 'interview'
+  | 'trees'
+  | 'templates'
+  | 'glossary'
+  | 'planner'
   | 'stats'
   | 'conflicts';
 
-export interface LessonSegment {
-  text: string;
-  bold?: boolean;
-  code?: boolean;
+export type ThemeMode = 'dark' | 'light';
+
+export type MasteryStatus = 'ok' | 'rev';
+
+export type FlashcardRating = 'hard' | 'good' | 'mastered';
+
+export type StudyPlanDuration = 7 | 15 | 30;
+
+export interface LessonSection {
+  h: string;
+  pts: string[];
 }
 
 export interface TrainingModule {
   id: string;
   num: number;
+  tag: string;
   title: string;
   goal: string;
-  lessonPoints: LessonSegment[][];
+  intro: string;
+  sections: LessonSection[];
+  linkedTextId: string;
   items: string[];
   tip: string;
 }
 
+export interface FullLegalText {
+  id: string;
+  cat: string;
+  title: string;
+  meta: string;
+  badge: string;
+  summary: string;
+  fullText: string;
+}
+
 export type ScheduleFate = 'دائم' | 'فرز' | 'مؤقت';
 
-export interface ScheduleEntry {
+export interface RetentionSchedule {
   code: string;
   dec: '300.22' | '301.22';
   title: string;
@@ -36,61 +59,7 @@ export interface ScheduleEntry {
   note: string;
 }
 
-export type LibraryCategory =
-  | 'تشريع ومراسيم'
-  | 'حكامة العدل'
-  | 'دوريات ومناشير'
-  | 'معايير تقنية';
-
-export interface LibraryReference {
-  id: string;
-  cat: LibraryCategory;
-  title: string;
-  meta: string;
-  summary: string;
-  points: string[];
-}
-
-export type ExamCategory =
-  | 'القانون 69.99'
-  | 'المراسيم والمساطر'
-  | '300.22 و301.22'
-  | 'الحكامة والأرقام'
-  | 'المعايير التقنية';
-
-export interface ExamQuestion {
-  cat: ExamCategory;
-  q: string;
-  opts: string[];
-  ans: number;
-  exp: string;
-}
-
-export type InterviewCategory =
-  | 'الحكامة والمديرية'
-  | 'القانون 69.99 والزجر'
-  | 'المساطر والقراران'
-  | 'الأرقام والمراكز'
-  | 'نوازل وقيادة';
-
-export interface InterviewQuestion {
-  cat: InterviewCategory;
-  q: string;
-  a: string;
-}
-
-export type MasteryStatus = 'ok' | 'rev';
-
-export interface ConflictItem {
-  severity: 'high' | 'med';
-  badge: string;
-  title: string;
-  aLabel: string;
-  aVal: string;
-  bLabel: string;
-  bVal: string;
-  stance: string;
-}
+export type ScheduleEntry = RetentionSchedule;
 
 export interface BarChartItem {
   label: string;
@@ -106,20 +75,162 @@ export interface CraCenterItem {
   tone: 'emerald' | 'blue' | 'amber' | 'slate';
 }
 
-export interface PitchStep {
+export interface ExamQuestion {
+  cat: string;
+  q: string;
+  opts: string[];
+  ans: number;
+  exp: string;
+}
+
+export interface LessonQuizQuestion {
+  id: string;
+  moduleId: string;
+  q: string;
+  opts: string[];
+  ans: number;
+  ref: string;
+  exp: string;
+}
+
+export interface LessonQuizScore {
+  bestPercent: number;
+  lastPercent: number;
+  passed: boolean;
+  attempts: number;
+  answers: Record<string, number>;
+}
+
+export interface FlashcardItem {
+  id: string;
+  cat: string;
+  front: string;
+  back: string;
+  legalRef: string;
+  mnemonic?: string;
+}
+
+export interface FlashcardSrsRecord {
+  box: number; // 1 = hard/daily, 2 = 3 days, 3 = 7 days, 4 = 15 days, 5 = 30 days
+  intervalDays: number;
+  nextReviewAt: number; // epoch ms
+  lastRating: FlashcardRating;
+  reviews: number;
+}
+
+export interface RawInterviewQuestion {
+  cat: string;
+  q: string;
+  a: string;
+}
+
+export interface StructuredInterviewAnswer {
+  legal: string; // 1. التكييف القانوني
+  urgent: string; // 2. التدخل الاستعجالي
+  preventive: string; // 3. الإجراء الوقائي
+}
+
+export interface InterviewQuestion {
+  id: string;
+  cat: string;
+  q: string;
+  a: string;
+  isScenario?: boolean;
+  steps: StructuredInterviewAnswer;
+}
+
+export interface ConflictItem {
+  severity: 'high' | 'med' | 'warn' | 'bad' | 'info';
+  badge: string;
+  title: string;
+  aLabel: string;
+  aVal: string;
+  bLabel: string;
+  bVal: string;
+  stance: string;
+}
+
+export interface DecisionNode {
+  id: string;
+  question?: string;
+  hint?: string;
+  yesNext?: string;
+  noNext?: string;
+  yesLabel?: string;
+  noLabel?: string;
+  outcome?: {
+    title: string;
+    severity: 'emerald' | 'amber' | 'rose' | 'sky';
+    legalRef: string;
+    summary: string;
+    actions: string[];
+  };
+}
+
+export interface DecisionTree {
+  id: string;
+  title: string;
+  subtitle: string;
+  legalBasis: string;
+  startNodeId: string;
+  nodes: Record<string, DecisionNode>;
+}
+
+export interface TemplateField {
   label: string;
-  body: string;
+  placeholder: string;
+  annotation: string;
+  required: boolean;
 }
 
-export interface StorageCalcInput {
-  boxes: number;
-  widthCm: number;
-  shelfLen: number;
-  shelvesPerBay: number;
+export interface OfficialTemplate {
+  id: string;
+  title: string;
+  subtitle: string;
+  legalBasis: string;
+  copiesRule: string;
+  headerKingdom: string;
+  headerMinistry: string;
+  docTitle: string;
+  fields: TemplateField[];
+  tableHeaders?: string[];
+  sampleRow?: string[];
+  signatures: string[];
+  criticalWarning: string;
 }
 
-export interface StorageCalcResult {
-  linearMeters: number;
-  bays: number;
-  boxesPerBay: number;
+export interface GlossaryTerm {
+  id: string;
+  ar: string;
+  fr: string;
+  cat: string;
+  def: string;
+  legalRef: string;
+}
+
+export interface StudyDayTask {
+  id: string;
+  day: number;
+  title: string;
+  focus: string;
+  targetTab: TabId;
+  targetId?: string;
+  durationMin: number;
+}
+
+export interface AudioChunk {
+  text: string;
+  title: string;
+  domId?: string;
+}
+
+export interface GlobalSearchResult {
+  id: string;
+  kind: 'lesson' | 'text' | 'schedule' | 'exam' | 'interview' | 'flashcard' | 'glossary';
+  kindLabel: string;
+  title: string;
+  snippet: string;
+  targetTab: TabId;
+  targetId?: string;
+  searchQuery?: string;
 }

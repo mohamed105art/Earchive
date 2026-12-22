@@ -1,85 +1,84 @@
 import {
   AlertTriangle,
+  Archive,
   BarChart3,
+  BookMarked,
   BookOpen,
-  Check,
-  CheckSquare,
-  ChevronDown,
+  CalendarClock,
+  CheckCircle2,
+  ClipboardCheck,
   FileText,
-  FolderArchive,
+  GitBranch,
+  Languages,
+  Layers,
+  Maximize2,
   Menu,
-  MessageSquare,
+  Mic,
+  Minimize2,
   Moon,
+  Scale,
   Search,
   Settings,
   Sun,
   X,
 } from 'lucide-react';
-import { useEffect, useState, type ComponentType } from 'react';
-import type { TabId, ThemeMode, TrainingModule } from '../types/archive';
+import { type ComponentType, useEffect, useState } from 'react';
+import type { TabId, ThemeMode } from '../types/archive';
+import { StudyTimerPopover } from './StudyTimerPopover';
 
 interface AppShellNavProps {
   activeTab: TabId;
   onSelectTab: (tab: TabId) => void;
-  modules: TrainingModule[];
-  checkedMap: Record<string, boolean>;
-  onJumpToModule: (moduleId: string) => void;
   progressPercent: number;
-  doneItems: number;
-  totalItems: number;
+  fullyMasteredCount: number;
+  totalUnits: number;
+  dueFlashcards: number;
   theme: ThemeMode;
   onToggleTheme: () => void;
+  zenMode: boolean;
+  onToggleZenMode: () => void;
+  fontScale: number;
+  onChangeFontScale: (delta: number) => void;
+  onOpenSearch: () => void;
   onOpenSettings: () => void;
+  onTimerComplete: (minutes: number) => void;
   examCount: number;
+  interviewCount: number;
   conflictCount: number;
 }
 
-interface NavItem {
-  id: TabId;
+interface NavGroup {
   label: string;
-  icon: ComponentType<{ className?: string; strokeWidth?: number }>;
-  count?: number;
+  items: Array<{
+    id: TabId;
+    label: string;
+    shortLabel: string;
+    icon: ComponentType<{ className?: string }>;
+    badge?: string | number;
+  }>;
 }
 
 export function AppShellNav({
   activeTab,
   onSelectTab,
-  modules,
-  checkedMap,
-  onJumpToModule,
   progressPercent,
-  doneItems,
-  totalItems,
+  fullyMasteredCount,
+  totalUnits,
+  dueFlashcards,
   theme,
   onToggleTheme,
+  zenMode,
+  onToggleZenMode,
+  fontScale,
+  onChangeFontScale,
+  onOpenSearch,
   onOpenSettings,
+  onTimerComplete,
   examCount,
+  interviewCount,
   conflictCount,
 }: AppShellNavProps) {
   const [drawerOpen, setDrawerOpen] = useState(false);
-  const [unitsExpanded, setUnitsExpanded] = useState(true);
-
-  const navItems: NavItem[] = [
-    { id: 'lessons', label: 'الدروس', icon: BookOpen },
-    { id: 'schedules', label: 'الجداول', icon: Search },
-    { id: 'library', label: 'المراجع', icon: FileText },
-    { id: 'exams', label: 'الاختبارات', icon: CheckSquare, count: examCount },
-    { id: 'interview', label: 'المقابلة', icon: MessageSquare },
-    { id: 'stats', label: 'الأرقام', icon: BarChart3 },
-    { id: 'conflicts', label: 'التعارضات', icon: AlertTriangle, count: conflictCount },
-  ];
-
-  const bottomTabs: {
-    id: TabId | 'drawer';
-    label: string;
-    icon: ComponentType<{ className?: string; strokeWidth?: number }>;
-  }[] = [
-    { id: 'lessons', label: 'الدروس', icon: BookOpen },
-    { id: 'schedules', label: 'الجداول', icon: Search },
-    { id: 'exams', label: 'الاختبارات', icon: CheckSquare },
-    { id: 'interview', label: 'المقابلة', icon: MessageSquare },
-    { id: 'drawer', label: 'القائمة', icon: Menu },
-  ];
 
   useEffect(() => {
     if (!drawerOpen) return;
@@ -90,318 +89,357 @@ export function AppShellNav({
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [drawerOpen]);
 
-  const handleSelectNav = (tab: TabId) => {
+  const navGroups: NavGroup[] = [
+    {
+      label: 'مسار التكوين والمرجعيات',
+      items: [
+        { id: 'lessons', label: 'الوحدات التدريبية', shortLabel: 'الدروس', icon: BookOpen, badge: totalUnits },
+        { id: 'texts', label: 'النصوص القانونية الكاملة', shortLabel: 'النصوص', icon: Scale, badge: 9 },
+        { id: 'schedules', label: 'جداول 300.22 و301.22', shortLabel: 'الجداول', icon: Search, badge: 28 },
+        { id: 'conflicts', label: 'سجل التعارضات المرجعية', shortLabel: 'التعارضات', icon: AlertTriangle, badge: conflictCount },
+      ],
+    },
+    {
+      label: 'التدريب والاختبار',
+      items: [
+        { id: 'exams', label: 'الاختبارات والمحاكاة', shortLabel: 'الاختبارات', icon: ClipboardCheck, badge: examCount },
+        { id: 'flashcards', label: 'البطاقات الذكية (SRS)', shortLabel: 'البطاقات', icon: Layers, badge: dueFlashcards > 0 ? dueFlashcards : undefined },
+        { id: 'interview', label: 'المقابلة والنوازل الميدانية', shortLabel: 'المقابلة', icon: Mic, badge: interviewCount },
+      ],
+    },
+    {
+      label: 'أدوات التدبير الميداني',
+      items: [
+        { id: 'trees', label: 'شجرات القرار البصرية', shortLabel: 'القرار', icon: GitBranch, badge: 3 },
+        { id: 'templates', label: 'النماذج العملية المفسّرة', shortLabel: 'النماذج', icon: FileText, badge: 6 },
+        { id: 'glossary', label: 'المعجم الأرشيفي (ع/ف)', shortLabel: 'المعجم', icon: Languages },
+        { id: 'planner', label: 'مخطط المراجعة الزمني', shortLabel: 'المخطط', icon: CalendarClock },
+        { id: 'stats', label: 'الأرقام وحاسبة المستودع', shortLabel: 'الأرقام', icon: BarChart3 },
+      ],
+    },
+  ];
+
+  const bottomTabs: Array<{ id: TabId; label: string; icon: ComponentType<{ className?: string }> }> = [
+    { id: 'lessons', label: 'الدروس', icon: BookOpen },
+    { id: 'texts', label: 'النصوص', icon: Scale },
+    { id: 'exams', label: 'الاختبارات', icon: ClipboardCheck },
+    { id: 'interview', label: 'المقابلة', icon: Mic },
+  ];
+
+  const handleNavClick = (tab: TabId) => {
     onSelectTab(tab);
     setDrawerOpen(false);
   };
 
-  const handleSelectUnit = (moduleId: string) => {
-    onJumpToModule(moduleId);
-    setDrawerOpen(false);
-  };
-
-  const renderSidebarContent = (isDrawer: boolean) => (
-    <div className="flex flex-col h-full bg-white dark:bg-[#0c1322] text-slate-900 dark:text-slate-100">
-      {/* Brand Header */}
-      <div className="px-4 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2 shrink-0">
-        <div className="flex items-center gap-3 min-w-0">
-          <div
-            className="w-10 h-10 rounded-xl bg-emerald-600 flex items-center justify-center shrink-0 text-white"
-            aria-hidden="true"
-          >
-            <FolderArchive className="w-5 h-5" strokeWidth={1.75} />
-          </div>
-          <div className="min-w-0">
-            <div className="text-sm font-extrabold tracking-tight text-slate-900 dark:text-white truncate">
-              منظومة الأرشيف | E-Archive
+  const renderSidebarBody = (isMobileDrawer: boolean) => (
+    <div className="flex flex-col h-full">
+      <div className="p-4 border-b border-slate-200 dark:border-slate-800/90">
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="w-10 h-10 rounded-xl bg-emerald-500/15 border border-emerald-500/35 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+              <Archive className="w-5 h-5" />
             </div>
-            <div className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 truncate">
-              وزارة العدل · المديرية الإقليمية سطات
+            <div className="min-w-0">
+              <div className="text-sm font-extrabold text-slate-900 dark:text-slate-100 truncate">
+                منظومة الأرشيف | E-Archive
+              </div>
+              <div className="text-[11px] text-slate-500 dark:text-amber-300/80 truncate">
+                المديرية الإقليمية للعدل — سطات
+              </div>
             </div>
           </div>
-        </div>
-
-        {isDrawer && (
-          <button
-            type="button"
-            onClick={() => setDrawerOpen(false)}
-            aria-label="إغلاق القائمة"
-            className="min-h-[44px] min-w-[44px] rounded-xl bg-slate-100 dark:bg-slate-800/80 hover:bg-slate-200 dark:hover:bg-slate-700 flex items-center justify-center text-slate-700 dark:text-slate-200 shrink-0 cursor-pointer"
-          >
-            <X className="w-5 h-5" strokeWidth={1.75} />
-          </button>
-        )}
-      </div>
-
-      {/* Scrollable Navigation + Units */}
-      <div className="flex-1 overflow-y-auto px-3 py-4 space-y-5">
-        <div>
-          <div className="px-2.5 mb-2 text-[11px] font-extrabold text-slate-400 dark:text-slate-500">
-            الأقسام الرئيسية
-          </div>
-          <div role="tablist" aria-orientation="vertical" className="space-y-1">
-            {navItems.map((item) => {
-              const Icon = item.icon;
-              const isActive = activeTab === item.id;
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={isActive}
-                  onClick={() => handleSelectNav(item.id)}
-                  className={`w-full min-h-[44px] px-3 py-2.5 rounded-xl flex items-center justify-between gap-2 text-sm font-bold transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-emerald-500 ${
-                    isActive
-                      ? 'bg-emerald-600 text-white'
-                      : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/70 hover:text-slate-900 dark:hover:text-white'
-                  }`}
-                >
-                  <span className="flex items-center gap-2.5 min-w-0">
-                    <Icon className="w-[18px] h-[18px] shrink-0" strokeWidth={1.75} />
-                    <span className="truncate">{item.label}</span>
-                  </span>
-                  {item.count !== undefined && (
-                    <span
-                      className={`font-mono-num text-xs font-bold px-2 py-0.5 rounded-md ${
-                        isActive
-                          ? 'bg-white/20 text-white'
-                          : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
-                      }`}
-                    >
-                      {item.count}
-                    </span>
-                  )}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        {/* Direct Jump to 8 Training Units */}
-        <div className="pt-4 border-t border-slate-200 dark:border-slate-800">
-          <button
-            type="button"
-            aria-expanded={unitsExpanded}
-            onClick={() => setUnitsExpanded((prev) => !prev)}
-            className="w-full min-h-[44px] px-2.5 flex items-center justify-between text-xs font-extrabold text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 cursor-pointer"
-          >
-            <span>الوحدات التدريبية ({modules.length})</span>
-            <ChevronDown
-              className={`w-4 h-4 transition-transform ${unitsExpanded ? 'rotate-180' : ''}`}
-              strokeWidth={1.75}
-              aria-hidden="true"
-            />
-          </button>
-
-          {unitsExpanded && (
-            <div className="mt-1 space-y-1">
-              {modules.map((mod) => {
-                const modDone = mod.items.reduce(
-                  (acc, _, idx) => acc + (checkedMap[`${mod.id}_${idx}`] ? 1 : 0),
-                  0,
-                );
-                const allDone = modDone === mod.items.length;
-                return (
-                  <button
-                    key={mod.id}
-                    type="button"
-                    onClick={() => handleSelectUnit(mod.id)}
-                    className="w-full min-h-[44px] px-2.5 py-2 rounded-xl text-right flex items-center justify-between gap-2 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/70 hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer"
-                  >
-                    <span className="flex items-center gap-2 min-w-0">
-                      <span
-                        className={`w-6 h-6 rounded-md flex items-center justify-center font-mono-num text-[11px] font-bold shrink-0 ${
-                          allDone
-                            ? 'bg-emerald-600 text-white'
-                            : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
-                        }`}
-                      >
-                        {allDone ? <Check className="w-3.5 h-3.5" strokeWidth={2.2} /> : mod.num}
-                      </span>
-                      <span className="truncate leading-snug">{mod.title}</span>
-                    </span>
-                    <span className="font-mono-num text-[11px] text-slate-400 dark:text-slate-500 shrink-0">
-                      {modDone}/{mod.items.length}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
+          {isMobileDrawer && (
+            <button
+              type="button"
+              onClick={() => setDrawerOpen(false)}
+              aria-label="إغلاق القائمة الجانبية"
+              className="min-h-[44px] min-w-[44px] rounded-xl text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center shrink-0"
+            >
+              <X className="w-5 h-5" />
+            </button>
           )}
         </div>
-      </div>
 
-      {/* Bottom Progress & Controls */}
-      <div className="p-3.5 border-t border-slate-200 dark:border-slate-800 space-y-2.5 shrink-0 bg-slate-50/70 dark:bg-[#090f1d]">
-        <div className="px-1">
-          <div className="flex items-center justify-between text-xs font-bold mb-1.5">
-            <span className="text-slate-600 dark:text-slate-300">نسبة الإنجاز الكلي</span>
-            <span
-              className="font-mono-num text-emerald-700 dark:text-emerald-400"
-              data-testid={isDrawer ? 'drawer-progress' : 'sidebar-progress'}
-            >
-              {progressPercent}% ({doneItems}/{totalItems})
+        <div className="mt-3.5 p-3 rounded-xl bg-slate-100/90 dark:bg-slate-900/80 border border-slate-200/80 dark:border-slate-800">
+          <div className="flex items-center justify-between text-xs mb-1.5">
+            <span className="text-slate-600 dark:text-slate-400 font-semibold">التقدم العام</span>
+            <span className="font-mono-num font-bold text-emerald-600 dark:text-emerald-400">
+              {progressPercent}% · {fullyMasteredCount}/{totalUnits} مُتقَن
             </span>
           </div>
-          <div className="h-2 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+          <div className="h-1.5 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
             <div
-              className="h-full rounded-full bg-emerald-500 transition-all duration-300"
+              className="h-full bg-gradient-to-l from-emerald-500 to-amber-400 transition-all duration-300"
               style={{ width: `${progressPercent}%` }}
             />
           </div>
         </div>
+      </div>
 
-        <div className="grid grid-cols-2 gap-2">
-          <button
-            type="button"
-            onClick={onToggleTheme}
-            aria-label={theme === 'dark' ? 'التبديل إلى الوضع الفاتح' : 'التبديل إلى الوضع الداكن'}
-            className="min-h-[44px] px-3 rounded-xl bg-white dark:bg-slate-800/80 hover:bg-slate-100 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 flex items-center justify-center gap-1.5 text-xs font-bold text-slate-700 dark:text-slate-100 transition-colors cursor-pointer"
-          >
-            {theme === 'dark' ? (
-              <>
-                <Sun className="w-4 h-4 text-amber-400 shrink-0" strokeWidth={1.75} aria-hidden="true" />
-                <span>فاتح</span>
-              </>
-            ) : (
-              <>
-                <Moon className="w-4 h-4 text-sky-600 shrink-0" strokeWidth={1.75} aria-hidden="true" />
-                <span>داكن</span>
-              </>
-            )}
-          </button>
+      <div className="flex-1 overflow-y-auto px-3 py-3 space-y-4">
+        {navGroups.map((group) => (
+          <nav key={group.label} aria-label={group.label}>
+            <div className="px-2.5 pb-1.5 text-[11px] font-bold text-slate-500 dark:text-slate-400">
+              {group.label}
+            </div>
+            <div className="space-y-1">
+              {group.items.map((item) => {
+                const Icon = item.icon;
+                const isActive = activeTab === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => handleNavClick(item.id)}
+                    aria-current={isActive ? 'page' : undefined}
+                    className={`w-full min-h-[44px] px-3 py-2 rounded-xl text-xs font-bold flex items-center justify-between gap-2 transition-colors ${
+                      isActive
+                        ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/35'
+                        : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/70 border border-transparent'
+                    }`}
+                  >
+                    <span className="flex items-center gap-2.5 min-w-0">
+                      <Icon className="w-4 h-4 shrink-0" />
+                      <span className="truncate">{item.label}</span>
+                    </span>
+                    {item.badge !== undefined && (
+                      <span className="font-mono-num text-[11px] text-slate-500 dark:text-slate-400 shrink-0">
+                        {item.badge}
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+          </nav>
+        ))}
+      </div>
 
-          <button
-            type="button"
-            onClick={() => {
-              setDrawerOpen(false);
-              onOpenSettings();
-            }}
-            className="min-h-[44px] px-3 rounded-xl bg-white dark:bg-slate-800/80 hover:bg-slate-100 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 flex items-center justify-center gap-1.5 text-xs font-bold text-slate-700 dark:text-slate-100 transition-colors cursor-pointer"
-          >
-            <Settings className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" strokeWidth={1.75} aria-hidden="true" />
-            <span>الإعدادات</span>
-          </button>
-        </div>
+      <div className="p-3 border-t border-slate-200 dark:border-slate-800 grid grid-cols-2 gap-2">
+        <button
+          type="button"
+          onClick={onToggleTheme}
+          className="min-h-[44px] px-2.5 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-bold text-slate-700 dark:text-slate-200 flex items-center justify-center gap-1.5 hover:border-emerald-500/40"
+        >
+          {theme === 'dark' ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4 text-sky-600" />}
+          <span>{theme === 'dark' ? 'فاتح' : 'داكن'}</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => {
+            setDrawerOpen(false);
+            onOpenSettings();
+          }}
+          className="min-h-[44px] px-2.5 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-bold text-slate-700 dark:text-slate-200 flex items-center justify-center gap-1.5 hover:border-emerald-500/40 whitespace-nowrap"
+        >
+          <Settings className="w-4 h-4 shrink-0" />
+          <span>الإعدادات</span>
+        </button>
       </div>
     </div>
   );
 
   return (
     <>
-      {/* Desktop Fixed Right Sidebar */}
-      <aside
-        aria-label="القائمة الجانبية الرئيسية"
-        className="hidden lg:block w-[280px] shrink-0 border-l border-slate-200 dark:border-slate-800 sticky top-0 h-screen"
-      >
-        {renderSidebarContent(false)}
-      </aside>
+      {/* Desktop Fixed Right Sidebar (Hidden in Zen Mode) */}
+      {!zenMode && (
+        <aside className="no-print hidden lg:flex lg:flex-col lg:w-[276px] lg:shrink-0 lg:sticky lg:top-0 lg:h-screen bg-white dark:bg-[#0b1120] border-l border-slate-200 dark:border-slate-800/90 z-30">
+          {renderSidebarBody(false)}
+        </aside>
+      )}
 
-      {/* Mobile & Tablet Compact Sticky Top Bar (56px) */}
-      <header className="lg:hidden sticky top-0 z-30 h-14 bg-white/95 dark:bg-[#0c1322]/95 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 px-2 flex items-center justify-between gap-1">
+      {/* Mobile Compact Sticky Top Bar (56px) */}
+      <header className="no-print lg:hidden sticky top-0 z-30 h-14 px-2.5 bg-white/92 dark:bg-[#0b1120]/92 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-1.5">
         <div className="flex items-center gap-1.5 min-w-0">
           <button
             type="button"
             onClick={() => setDrawerOpen(true)}
-            aria-label="فتح القائمة الجانبية"
-            className="min-h-[44px] min-w-[44px] rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center text-slate-800 dark:text-slate-100 shrink-0 cursor-pointer"
+            aria-label="فتح قائمة الأقسام"
+            className="min-h-[44px] min-w-[44px] rounded-xl text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center shrink-0"
           >
-            <Menu className="w-5 h-5" strokeWidth={1.75} />
+            <Menu className="w-5 h-5" />
           </button>
-          <div className="flex items-center gap-1.5 min-w-0">
-            <div
-              className="w-7 h-7 rounded-lg bg-emerald-600 flex items-center justify-center shrink-0 text-white"
-              aria-hidden="true"
-            >
-              <FolderArchive className="w-4 h-4" strokeWidth={1.75} />
-            </div>
-            <h1 className="text-[13px] sm:text-base font-extrabold text-slate-900 dark:text-white truncate whitespace-nowrap">
-              منظومة الأرشيف | E-Archive
-            </h1>
-          </div>
+          <span className="text-[13px] font-extrabold text-slate-900 dark:text-slate-100 truncate">
+            منظومة الأرشيف | E-Archive
+          </span>
         </div>
 
-        <div className="flex items-center gap-0.5 shrink-0">
+        <div className="flex items-center gap-1 shrink-0">
+          <button
+            type="button"
+            onClick={onOpenSearch}
+            aria-label="بحث شامل"
+            className="min-h-[44px] min-w-[44px] rounded-xl text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center"
+          >
+            <Search className="w-5 h-5" />
+          </button>
           <button
             type="button"
             onClick={onToggleTheme}
-            aria-label={theme === 'dark' ? 'التبديل إلى الوضع الفاتح' : 'التبديل إلى الوضع الداكن'}
-            className="min-h-[44px] min-w-[44px] rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center text-slate-700 dark:text-slate-200 cursor-pointer"
+            aria-label={theme === 'dark' ? 'التبديل للوضع الفاتح' : 'التبديل للوضع الداكن'}
+            className="min-h-[44px] min-w-[44px] rounded-xl text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center"
           >
-            {theme === 'dark' ? (
-              <Sun className="w-5 h-5 text-amber-400" strokeWidth={1.75} />
-            ) : (
-              <Moon className="w-5 h-5 text-sky-600" strokeWidth={1.75} />
-            )}
+            {theme === 'dark' ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4 text-sky-600" />}
           </button>
-
           <button
             type="button"
             onClick={onOpenSettings}
             aria-label="الإعدادات والنسخ الاحتياطي"
-            className="min-h-[44px] min-w-[44px] rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center text-slate-700 dark:text-slate-200 cursor-pointer"
+            className="min-h-[44px] min-w-[44px] rounded-xl text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center"
           >
-            <Settings className="w-5 h-5" strokeWidth={1.75} />
+            <Settings className="w-4 h-4" />
           </button>
         </div>
       </header>
 
-      {/* Mobile & Tablet Slide-Over Drawer Menu */}
+      {/* Mobile Slide-Over Drawer */}
       {drawerOpen && (
         <div
           role="dialog"
           aria-modal="true"
-          aria-label="قائمة التنقل والوحدات"
-          onClick={(e) => {
-            if (e.target === e.currentTarget) setDrawerOpen(false);
-          }}
-          className="lg:hidden fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-xs flex justify-start"
+          aria-label="قائمة التنقل الشاملة"
+          className="no-print lg:hidden fixed inset-0 z-50 flex bg-slate-950/70 backdrop-blur-xs"
+          onClick={() => setDrawerOpen(false)}
         >
-          <div className="w-80 max-w-[85vw] h-full shadow-2xl border-l border-slate-200 dark:border-slate-800">
-            {renderSidebarContent(true)}
+          <div
+            className="w-[86%] max-w-[320px] h-full bg-white dark:bg-[#0b1120] border-l border-slate-200 dark:border-slate-800 shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {renderSidebarBody(true)}
           </div>
         </div>
       )}
 
-      {/* Mobile & Tablet Fixed Thumb-Friendly Bottom Navigation Bar (64px) */}
+      {/* Mobile Fixed Thumb Bottom Nav Bar (64px) */}
       <nav
-        aria-label="شريط التنقل السفلي"
-        className="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 dark:bg-[#0c1322]/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 pb-safe"
+        aria-label="التنقل السريع بالهاتف"
+        className="no-print lg:hidden fixed bottom-0 left-0 right-0 z-30 h-16 pb-safe bg-white/95 dark:bg-[#0b1120]/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 grid grid-cols-5 items-center"
       >
-        <div className="grid grid-cols-5 h-16 px-1">
-          {bottomTabs.map((item) => {
-            const Icon = item.icon;
-            const isDrawerBtn = item.id === 'drawer';
-            const isSecondaryActive =
-              isDrawerBtn &&
-              (activeTab === 'library' || activeTab === 'stats' || activeTab === 'conflicts');
-            const isActive = isDrawerBtn ? drawerOpen || isSecondaryActive : activeTab === item.id;
-
-            return (
-              <button
-                key={item.id}
-                type="button"
-                aria-current={isActive && !isDrawerBtn ? 'page' : undefined}
-                onClick={() => {
-                  if (item.id === 'drawer') {
-                    setDrawerOpen(true);
-                  } else {
-                    handleSelectNav(item.id);
-                  }
-                }}
-                className={`min-h-[44px] flex flex-col items-center justify-center gap-1 rounded-xl transition-colors cursor-pointer ${
-                  isActive
-                    ? 'text-emerald-600 dark:text-emerald-400 font-extrabold'
-                    : 'text-slate-500 dark:text-slate-400 font-semibold'
-                }`}
-              >
-                <Icon className="w-5 h-5" strokeWidth={isActive ? 2.1 : 1.75} aria-hidden="true" />
-                <span className="text-[11px] leading-none whitespace-nowrap">{item.label}</span>
-              </button>
-            );
-          })}
-        </div>
+        {bottomTabs.map((t) => {
+          const Icon = t.icon;
+          const isActive = activeTab === t.id;
+          return (
+            <button
+              key={t.id}
+              type="button"
+              onClick={() => onSelectTab(t.id)}
+              aria-current={isActive ? 'page' : undefined}
+              className={`min-h-[48px] flex flex-col items-center justify-center gap-0.5 text-[11px] font-bold transition-colors ${
+                isActive
+                  ? 'text-emerald-600 dark:text-emerald-400'
+                  : 'text-slate-500 dark:text-slate-400'
+              }`}
+            >
+              <Icon className="w-5 h-5" />
+              <span className="truncate">{t.label}</span>
+            </button>
+          );
+        })}
+        <button
+          type="button"
+          onClick={() => setDrawerOpen(true)}
+          className="min-h-[48px] flex flex-col items-center justify-center gap-0.5 text-[11px] font-bold text-slate-500 dark:text-slate-400"
+        >
+          <BookMarked className="w-5 h-5" />
+          <span>الأدوات</span>
+        </button>
       </nav>
+
+      {/* Desktop Utility Toolbar (Rendered via Portal-free inline bar inside App main column) */}
+      <div className="hidden" aria-hidden="true">
+        {/* Utility controls exported separately via WorkspaceUtilityBar */}
+      </div>
     </>
+  );
+}
+
+interface WorkspaceUtilityBarProps {
+  onOpenSearch: () => void;
+  zenMode: boolean;
+  onToggleZenMode: () => void;
+  fontScale: number;
+  onChangeFontScale: (delta: number) => void;
+  onTimerComplete: (minutes: number) => void;
+  progressPercent: number;
+  fullyMasteredCount: number;
+  totalUnits: number;
+}
+
+export function WorkspaceUtilityBar({
+  onOpenSearch,
+  zenMode,
+  onToggleZenMode,
+  fontScale,
+  onChangeFontScale,
+  onTimerComplete,
+  progressPercent,
+  fullyMasteredCount,
+  totalUnits,
+}: WorkspaceUtilityBarProps) {
+  return (
+    <div className="no-print mb-4 lg:mb-5 flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-200/80 dark:border-slate-800/80">
+      <button
+        type="button"
+        onClick={onOpenSearch}
+        className="hidden lg:flex min-w-[300px] min-h-[42px] px-3.5 rounded-xl bg-white dark:bg-[#0d1424] border border-slate-200 dark:border-slate-800 hover:border-emerald-500/45 text-xs text-slate-500 dark:text-slate-400 items-center justify-between gap-3 transition-colors"
+      >
+        <span className="flex items-center gap-2 truncate">
+          <Search className="w-4 h-4 text-emerald-500 shrink-0" />
+          <span className="truncate">بحث شامل في الموسوعة والنصوص (69.99، 300.22، سطات...)</span>
+        </span>
+        <kbd className="font-mono-num text-[10px] px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 border border-slate-200 dark:border-slate-700">
+          Ctrl+K
+        </kbd>
+      </button>
+
+      <div className="flex items-center gap-1.5 flex-wrap">
+        <StudyTimerPopover onComplete={onTimerComplete} />
+
+        <div className="flex items-center rounded-xl bg-white dark:bg-[#0d1424] border border-slate-200 dark:border-slate-800 overflow-hidden">
+          <button
+            type="button"
+            onClick={() => onChangeFontScale(-0.08)}
+            aria-label="تصغير حجم خط القراءة"
+            className="min-h-[40px] px-2.5 text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800"
+          >
+            A-
+          </button>
+          <span className="px-1.5 text-[11px] font-mono-num text-slate-500 dark:text-slate-400 border-x border-slate-200 dark:border-slate-800">
+            {Math.round(fontScale * 100)}%
+          </span>
+          <button
+            type="button"
+            onClick={() => onChangeFontScale(0.08)}
+            aria-label="تكبير حجم خط القراءة"
+            className="min-h-[40px] px-2.5 text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800"
+          >
+            A+
+          </button>
+        </div>
+
+        <button
+          type="button"
+          onClick={onToggleZenMode}
+          aria-pressed={zenMode}
+          className={`hidden lg:flex min-h-[40px] px-3 rounded-xl border text-xs font-bold items-center gap-1.5 transition-colors ${
+            zenMode
+              ? 'bg-amber-500/15 border-amber-500/50 text-amber-700 dark:text-amber-300'
+              : 'bg-white dark:bg-[#0d1424] border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200 hover:border-emerald-500/40'
+          }`}
+        >
+          {zenMode ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
+          <span>{zenMode ? 'خروج من التركيز' : 'وضع التركيز'}</span>
+        </button>
+
+        {zenMode && (
+          <span className="hidden lg:inline-flex items-center gap-1 text-xs font-semibold text-emerald-600 dark:text-emerald-400 px-2">
+            <CheckCircle2 className="w-4 h-4" />
+            <span className="font-mono-num">
+              {progressPercent}% ({fullyMasteredCount}/{totalUnits})
+            </span>
+          </span>
+        )}
+      </div>
+    </div>
   );
 }
