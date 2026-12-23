@@ -1,9 +1,9 @@
 export type TabId =
+  | 'vault'
   | 'lessons'
   | 'texts'
   | 'schedules'
-  | 'exams'
-  | 'flashcards'
+  | 'recall'
   | 'interview'
   | 'trees'
   | 'templates'
@@ -12,6 +12,10 @@ export type TabId =
   | 'stats'
   | 'conflicts';
 
+export type RecallMode = 'flashcards' | 'cloze' | 'sprint' | 'qcm';
+
+export type VaultTier = 1 | 2 | 3 | 4;
+
 export type ThemeMode = 'dark' | 'light';
 
 export type MasteryStatus = 'ok' | 'rev';
@@ -19,6 +23,48 @@ export type MasteryStatus = 'ok' | 'rev';
 export type FlashcardRating = 'hard' | 'good' | 'mastered';
 
 export type StudyPlanDuration = 7 | 15 | 30;
+
+export interface VaultCard {
+  id: string;
+  tier: VaultTier;
+  tag: string;
+  title: string;
+  /** Supports [[blurred key text]] tokens for interactive Blur-to-Reveal recitation */
+  summary: string;
+  bullets: string[];
+  legalRef: string;
+  examTip?: string;
+}
+
+export interface ClozeQuestion {
+  id: string;
+  cat: string;
+  /** Contains "____" placeholder for the missing legal number/article/term */
+  prompt: string;
+  options: string[];
+  correctIndex: number;
+  legalRef: string;
+  explanation: string;
+}
+
+export interface SprintQuestion {
+  id: string;
+  cat: string;
+  q: string;
+  opts: string[];
+  ans: number;
+  ref: string;
+}
+
+export interface GuidedStep {
+  id: string;
+  badge: string;
+  title: string;
+  detail: string;
+  targetTab: TabId;
+  targetId?: string;
+  recallMode?: RecallMode;
+}
 
 export interface LessonSection {
   h: string;
@@ -111,9 +157,9 @@ export interface FlashcardItem {
 }
 
 export interface FlashcardSrsRecord {
-  box: number; // 1 = hard/daily, 2 = 3 days, 3 = 7 days, 4 = 15 days, 5 = 30 days
+  box: number;
   intervalDays: number;
-  nextReviewAt: number; // epoch ms
+  nextReviewAt: number;
   lastRating: FlashcardRating;
   reviews: number;
 }
@@ -125,9 +171,9 @@ export interface RawInterviewQuestion {
 }
 
 export interface StructuredInterviewAnswer {
-  legal: string; // 1. التكييف القانوني
-  urgent: string; // 2. التدخل الاستعجالي
-  preventive: string; // 3. الإجراء الوقائي
+  legal: string;
+  urgent: string;
+  preventive: string;
 }
 
 export interface InterviewQuestion {
@@ -218,19 +264,14 @@ export interface StudyDayTask {
   durationMin: number;
 }
 
-export interface AudioChunk {
-  text: string;
-  title: string;
-  domId?: string;
-}
-
 export interface GlobalSearchResult {
   id: string;
-  kind: 'lesson' | 'text' | 'schedule' | 'exam' | 'interview' | 'flashcard' | 'glossary';
+  kind: 'vault' | 'lesson' | 'text' | 'schedule' | 'exam' | 'interview' | 'flashcard' | 'glossary';
   kindLabel: string;
   title: string;
   snippet: string;
   targetTab: TabId;
   targetId?: string;
   searchQuery?: string;
+  recallMode?: RecallMode;
 }

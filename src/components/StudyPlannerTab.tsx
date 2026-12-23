@@ -72,7 +72,7 @@ export function StudyPlannerTab({
           </div>
           <button
             type="button"
-            onClick={() => onJumpToTarget('exams')}
+            onClick={() => onJumpToTarget('recall')}
             className="min-h-[40px] px-4 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold shrink-0"
           >
             مراجعة المحور الآن

@@ -9,12 +9,14 @@ import type {
   InterviewQuestion,
   RetentionSchedule,
   TrainingModule,
+  VaultCard,
 } from '../types/archive';
 import { searchGlobalEncyclopedia } from '../utils/archiveLogic';
 
 interface GlobalSearchModalProps {
   open: boolean;
   onClose: () => void;
+  vault: VaultCard[];
   modules: TrainingModule[];
   texts: FullLegalText[];
   schedules: RetentionSchedule[];
@@ -28,6 +30,7 @@ interface GlobalSearchModalProps {
 export function GlobalSearchModal({
   open,
   onClose,
+  vault,
   modules,
   texts,
   schedules,
@@ -56,6 +59,7 @@ export function GlobalSearchModal({
   const results = useMemo(
     () =>
       searchGlobalEncyclopedia(query, {
+        vault,
         modules,
         texts,
         schedules,
@@ -64,7 +68,7 @@ export function GlobalSearchModal({
         flashcards,
         glossary,
       }),
-    [query, modules, texts, schedules, exams, interviews, flashcards, glossary],
+    [query, vault, modules, texts, schedules, exams, interviews, flashcards, glossary],
   );
 
   if (!open) return null;
@@ -88,7 +92,7 @@ export function GlobalSearchModal({
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="ابحث في الدروس، القانون 69.99، 2.14.267، 300.22، 5410، النوازل، البطاقات، أو المعجم..."
+            placeholder="ابحث في خزنة الحفظ، الدروس، القانون 69.99، 2.14.267، 300.22، 73,890، النوازل، أو المعجم..."
             className="flex-1 bg-transparent text-sm sm:text-base text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none min-h-[40px]"
           />
           <button
@@ -105,10 +109,10 @@ export function GlobalSearchModal({
           {query.trim().length < 2 ? (
             <div className="py-8 px-4 text-center space-y-3">
               <p className="text-sm text-slate-500 dark:text-slate-400">
-                اكتب حرفين على الأقل للبحث الفوري في كامل الموسوعة (9 وحدات · 9 نصوص كاملة · 28 جدولاً · 32 نازلة · 32 بطاقة · 26 مصطلحاً)
+                اكتب حرفين على الأقل للبحث الفوري في كامل الموسوعة (خزنة الحفظ · 9 وحدات · 9 نصوص كاملة · 28 جدولاً · 32 نازلة · 32 بطاقة · 26 مصطلحاً)
               </p>
               <div className="flex flex-wrap justify-center gap-2">
-                {['69.99', 'المادة 35', '300.22', '5410', 'سطات', 'OAIS', '1956'].map((chip) => (
+                {['المادة 35', '73,890', '69.99', '300.22', '5410', 'سطات', 'OAIS'].map((chip) => (
                   <button
                     key={chip}
                     type="button"

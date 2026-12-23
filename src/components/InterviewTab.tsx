@@ -9,15 +9,10 @@ import {
   Scale,
   ShieldAlert,
   ShieldCheck,
-  Volume2,
 } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
-import type { AudioChunk, InterviewQuestion, MasteryStatus } from '../types/archive';
-import {
-  filterInterviewQuestions,
-  formatCountdown,
-  splitTextIntoSpeechChunks,
-} from '../utils/archiveLogic';
+import type { InterviewQuestion, MasteryStatus } from '../types/archive';
+import { filterInterviewQuestions, formatCountdown } from '../utils/archiveLogic';
 
 interface InterviewTabProps {
   questions: InterviewQuestion[];
@@ -25,7 +20,6 @@ interface InterviewTabProps {
   focusedQuestionId?: string | null;
   focusNonce?: number;
   onMarkStatus: (bankIndex: number, status: MasteryStatus) => void;
-  onSpeakChunks: (chunks: AudioChunk[]) => void;
   onNotify: (msg: string) => void;
 }
 
@@ -43,7 +37,6 @@ export function InterviewTab({
   focusedQuestionId,
   focusNonce,
   onMarkStatus,
-  onSpeakChunks,
   onNotify,
 }: InterviewTabProps) {
   const [catFilter, setCatFilter] = useState<string>('all');
@@ -95,23 +88,6 @@ export function InterviewTab({
   const setTimerPreset = (sec: number) => {
     setTimerRunning(false);
     setTimerSec(sec);
-  };
-
-  const handleListenPitch = () => {
-    const queue = PITCH_STEPS.flatMap((step, i) =>
-      splitTextIntoSpeechChunks(
-        `${step.min}: ${step.title}. ${step.body}`,
-        `عرض 5 دقائق — ${step.min}`,
-        `pitch_step_${i}`,
-      ),
-    );
-    onSpeakChunks(queue);
-  };
-
-  const handleListenQuestion = (item: InterviewQuestion, bankIndex: number) => {
-    const domId = `interview_ans_${bankIndex}`;
-    const text = `السؤال: ${item.q}. أولاً، التكييف القانوني: ${item.steps.legal}. ثانياً، التدخل الاستعجالي: ${item.steps.urgent}. ثالثاً، الإجراء الوقائي: ${item.steps.preventive}. الصياغة الشفوية الكاملة: ${item.a}`;
-    onSpeakChunks(splitTextIntoSpeechChunks(text, `محاكاة السؤال ${bankIndex + 1}`, domId));
   };
 
   return (
@@ -174,13 +150,6 @@ export function InterviewTab({
               className="min-h-[42px] min-w-[42px] rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 flex items-center justify-center"
             >
               <RotateCcw className="w-4 h-4" />
-            </button>
-            <button
-              type="button"
-              onClick={handleListenPitch}
-              className="min-h-[42px] px-3.5 rounded-xl bg-amber-500/15 border border-amber-500/40 text-amber-800 dark:text-amber-300 text-xs font-bold flex items-center gap-1.5"
-            >
-              <Volume2 className="w-4 h-4" /> استمع لخريطة العرض
             </button>
           </div>
         </div>
@@ -323,39 +292,29 @@ export function InterviewTab({
                     </p>
                   </div>
 
-                  <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex flex-wrap items-center justify-end gap-2">
                     <button
                       type="button"
-                      onClick={() => handleListenQuestion(item, bankIndex)}
-                      className="min-h-[44px] px-4 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold text-slate-800 dark:text-slate-100 flex items-center gap-1.5 hover:text-emerald-600 dark:hover:text-emerald-400"
+                      onClick={() => onMarkStatus(bankIndex, 'rev')}
+                      className={`min-h-[44px] px-4 rounded-xl border text-xs font-bold ${
+                        status === 'rev'
+                          ? 'bg-amber-500/15 border-amber-500 text-amber-800 dark:text-amber-300'
+                          : 'border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300'
+                      }`}
                     >
-                      <Volume2 className="w-4 h-4" /> استمع للإجابة النموذجية
+                      إضافة للمراجعة
                     </button>
-
-                    <div className="flex items-center gap-2">
-                      <button
-                        type="button"
-                        onClick={() => onMarkStatus(bankIndex, 'rev')}
-                        className={`min-h-[44px] px-4 rounded-xl border text-xs font-bold ${
-                          status === 'rev'
-                            ? 'bg-amber-500/15 border-amber-500 text-amber-800 dark:text-amber-300'
-                            : 'border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300'
-                        }`}
-                      >
-                        إضافة للمراجعة
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => onMarkStatus(bankIndex, 'ok')}
-                        className={`min-h-[44px] px-4 rounded-xl text-xs font-bold ${
-                          status === 'ok'
-                            ? 'bg-emerald-600 text-white'
-                            : 'bg-emerald-500/15 border border-emerald-500/40 text-emerald-700 dark:text-emerald-300'
-                        }`}
-                      >
-                        أتقنت هذا السؤال
-                      </button>
-                    </div>
+                    <button
+                      type="button"
+                      onClick={() => onMarkStatus(bankIndex, 'ok')}
+                      className={`min-h-[44px] px-4 rounded-xl text-xs font-bold ${
+                        status === 'ok'
+                          ? 'bg-emerald-600 text-white'
+                          : 'bg-emerald-500/15 border border-emerald-500/40 text-emerald-700 dark:text-emerald-300'
+                      }`}
+                    >
+                      أتقنت هذا السؤال
+                    </button>
                   </div>
                 </div>
               )}

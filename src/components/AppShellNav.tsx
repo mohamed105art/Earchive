@@ -4,13 +4,13 @@ import {
   BarChart3,
   BookMarked,
   BookOpen,
+  Brain,
   CalendarClock,
   CheckCircle2,
-  ClipboardCheck,
   FileText,
+  Flame,
   GitBranch,
   Languages,
-  Layers,
   Maximize2,
   Menu,
   Mic,
@@ -32,17 +32,13 @@ interface AppShellNavProps {
   progressPercent: number;
   fullyMasteredCount: number;
   totalUnits: number;
-  dueFlashcards: number;
+  vaultMasteredCount: number;
+  vaultTotal: number;
   theme: ThemeMode;
   onToggleTheme: () => void;
   zenMode: boolean;
-  onToggleZenMode: () => void;
-  fontScale: number;
-  onChangeFontScale: (delta: number) => void;
   onOpenSearch: () => void;
   onOpenSettings: () => void;
-  onTimerComplete: (minutes: number) => void;
-  examCount: number;
   interviewCount: number;
   conflictCount: number;
 }
@@ -64,17 +60,13 @@ export function AppShellNav({
   progressPercent,
   fullyMasteredCount,
   totalUnits,
-  dueFlashcards,
+  vaultMasteredCount,
+  vaultTotal,
   theme,
   onToggleTheme,
   zenMode,
-  onToggleZenMode,
-  fontScale,
-  onChangeFontScale,
   onOpenSearch,
   onOpenSettings,
-  onTimerComplete,
-  examCount,
   interviewCount,
   conflictCount,
 }: AppShellNavProps) {
@@ -91,20 +83,26 @@ export function AppShellNav({
 
   const navGroups: NavGroup[] = [
     {
-      label: 'مسار التكوين والمرجعيات',
+      label: 'الحفظ الإلزامي والتكوين',
       items: [
+        {
+          id: 'vault',
+          label: 'خزنة الحفظ الإلزامي',
+          shortLabel: 'الخزنة',
+          icon: Flame,
+          badge: `${vaultMasteredCount}/${vaultTotal}`,
+        },
         { id: 'lessons', label: 'الوحدات التدريبية', shortLabel: 'الدروس', icon: BookOpen, badge: totalUnits },
         { id: 'texts', label: 'النصوص القانونية الكاملة', shortLabel: 'النصوص', icon: Scale, badge: 9 },
         { id: 'schedules', label: 'جداول 300.22 و301.22', shortLabel: 'الجداول', icon: Search, badge: 28 },
-        { id: 'conflicts', label: 'سجل التعارضات المرجعية', shortLabel: 'التعارضات', icon: AlertTriangle, badge: conflictCount },
       ],
     },
     {
-      label: 'التدريب والاختبار',
+      label: 'التسميع والمحاكاة',
       items: [
-        { id: 'exams', label: 'الاختبارات والمحاكاة', shortLabel: 'الاختبارات', icon: ClipboardCheck, badge: examCount },
-        { id: 'flashcards', label: 'البطاقات الذكية (SRS)', shortLabel: 'البطاقات', icon: Layers, badge: dueFlashcards > 0 ? dueFlashcards : undefined },
+        { id: 'recall', label: 'مختبر التسميع والاختبارات', shortLabel: 'المختبر', icon: Brain, badge: '4 أنماط' },
         { id: 'interview', label: 'المقابلة والنوازل الميدانية', shortLabel: 'المقابلة', icon: Mic, badge: interviewCount },
+        { id: 'conflicts', label: 'سجل التعارضات المرجعية', shortLabel: 'التعارضات', icon: AlertTriangle, badge: conflictCount },
       ],
     },
     {
@@ -120,9 +118,9 @@ export function AppShellNav({
   ];
 
   const bottomTabs: Array<{ id: TabId; label: string; icon: ComponentType<{ className?: string }> }> = [
+    { id: 'vault', label: 'الخزنة', icon: Flame },
     { id: 'lessons', label: 'الدروس', icon: BookOpen },
-    { id: 'texts', label: 'النصوص', icon: Scale },
-    { id: 'exams', label: 'الاختبارات', icon: ClipboardCheck },
+    { id: 'recall', label: 'المختبر', icon: Brain },
     { id: 'interview', label: 'المقابلة', icon: Mic },
   ];
 

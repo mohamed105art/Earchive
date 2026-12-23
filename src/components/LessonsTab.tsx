@@ -10,12 +10,10 @@ import {
   Lightbulb,
   RotateCcw,
   Star,
-  Volume2,
   XCircle,
 } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import type {
-  AudioChunk,
   LessonQuizQuestion,
   LessonQuizScore,
   TrainingModule,
@@ -26,7 +24,6 @@ import {
   evaluateLessonQuiz,
   isUnitChecklistComplete,
   isUnitFullyMastered,
-  splitTextIntoSpeechChunks,
 } from '../utils/archiveLogic';
 import { RichInlineText } from './RichInlineText';
 
@@ -44,7 +41,6 @@ interface LessonsTabProps {
   onToggleStar: (moduleId: string) => void;
   onSubmitLessonQuiz: (moduleId: string, answers: Record<string, number>) => void;
   onJumpToLegalText: (textId: string) => void;
-  onSpeakChunks: (chunks: AudioChunk[]) => void;
   onResetProgress: () => void;
 }
 
@@ -64,7 +60,6 @@ export function LessonsTab({
   onToggleStar,
   onSubmitLessonQuiz,
   onJumpToLegalText,
-  onSpeakChunks,
   onResetProgress,
 }: LessonsTabProps) {
   const [selectedId, setSelectedId] = useState<string>(modules[0]?.id ?? 'm0');
@@ -120,38 +115,6 @@ export function LessonsTab({
   const handleRetakeQuiz = () => {
     setDraftAnswers((prev) => ({ ...prev, [activeModule.id]: {} }));
     setShowQuizReview((prev) => ({ ...prev, [activeModule.id]: false }));
-  };
-
-  const handleListenFullLesson = () => {
-    const queue: AudioChunk[] = [
-      ...splitTextIntoSpeechChunks(
-        `${activeModule.title}. ${activeModule.intro}`,
-        `الوحدة ${activeModule.num} — التقديم`,
-        `lesson_intro_${activeModule.id}`,
-      ),
-      ...activeModule.sections.flatMap((sec, sIdx) =>
-        splitTextIntoSpeechChunks(
-          `${sec.h}. ${sec.pts.join('. ')}`,
-          `الوحدة ${activeModule.num} — ${sec.h}`,
-          `lesson_sec_${activeModule.id}_${sIdx}`,
-        ),
-      ),
-      ...splitTextIntoSpeechChunks(
-        `نصيحة المقابلة: ${activeModule.tip}`,
-        `الوحدة ${activeModule.num} — نصيحة اللجنة`,
-        `lesson_tip_${activeModule.id}`,
-      ),
-    ];
-    onSpeakChunks(queue);
-  };
-
-  const handleListenSection = (secTitle: string, pts: string[], domId: string) => {
-    const queue = splitTextIntoSpeechChunks(
-      `${secTitle}. ${pts.join('. ')}`,
-      `الوحدة ${activeModule.num} — ${secTitle}`,
-      domId,
-    );
-    onSpeakChunks(queue);
   };
 
   return (
@@ -305,18 +268,10 @@ export function LessonsTab({
             <div className="flex flex-wrap items-center gap-2 pt-1">
               <button
                 type="button"
-                onClick={handleListenFullLesson}
+                onClick={() => onJumpToLegalText(activeModule.linkedTextId)}
                 className="min-h-[44px] px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-bold flex items-center gap-2"
               >
-                <Volume2 className="w-4 h-4" /> استمع للدرس كاملاً
-              </button>
-
-              <button
-                type="button"
-                onClick={() => onJumpToLegalText(activeModule.linkedTextId)}
-                className="min-h-[44px] px-4 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:border-emerald-500/50 text-slate-800 dark:text-slate-100 text-xs sm:text-sm font-bold flex items-center gap-2"
-              >
-                <ExternalLink className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+                <ExternalLink className="w-4 h-4" />
                 اقرأ النص القانوني الكامل
               </button>
 
@@ -356,19 +311,9 @@ export function LessonsTab({
                   id={secDomId}
                   className="p-4 sm:p-5 rounded-xl bg-slate-50/70 dark:bg-[#121c30]/45 border border-slate-200/80 dark:border-slate-800/90 space-y-3"
                 >
-                  <div className="flex items-start justify-between gap-2">
-                    <h3 className="text-base sm:text-lg font-extrabold text-slate-900 dark:text-slate-100">
-                      {sec.h}
-                    </h3>
-                    <button
-                      type="button"
-                      onClick={() => handleListenSection(sec.h, sec.pts, secDomId)}
-                      aria-label={`استمع لمحور ${sec.h}`}
-                      className="min-h-[38px] px-2.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-bold text-emerald-700 dark:text-emerald-400 hover:bg-emerald-500/10 flex items-center gap-1 shrink-0"
-                    >
-                      <Volume2 className="w-3.5 h-3.5" /> استمع
-                    </button>
-                  </div>
+                  <h3 className="text-base sm:text-lg font-extrabold text-slate-900 dark:text-slate-100">
+                    {sec.h}
+                  </h3>
                   <ul className="space-y-2.5 font-reading reading-scaled text-slate-700 dark:text-slate-200">
                     {sec.pts.map((pt, pIdx) => (
                       <li key={pIdx} className="flex items-start gap-2.5">

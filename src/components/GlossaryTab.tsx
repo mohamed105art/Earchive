@@ -1,20 +1,18 @@
-import { Languages, Search, Volume2 } from 'lucide-react';
+import { Languages, Search } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
-import type { AudioChunk, GlossaryTerm } from '../types/archive';
-import { normalizeArabicText, splitTextIntoSpeechChunks } from '../utils/archiveLogic';
+import type { GlossaryTerm } from '../types/archive';
+import { normalizeArabicText } from '../utils/archiveLogic';
 
 interface GlossaryTabProps {
   terms: GlossaryTerm[];
   initialSearch?: string;
   focusNonce?: number;
-  onSpeakChunks: (chunks: AudioChunk[]) => void;
 }
 
 export function GlossaryTab({
   terms,
   initialSearch = '',
   focusNonce,
-  onSpeakChunks,
 }: GlossaryTabProps) {
   const [query, setQuery] = useState(initialSearch);
   const [catFilter, setCatFilter] = useState('all');
@@ -89,37 +87,19 @@ export function GlossaryTab({
               id={domId}
               className="p-4 sm:p-5 rounded-2xl bg-white dark:bg-[#0d1424] border border-slate-200 dark:border-slate-800 space-y-2.5"
             >
-              <div className="flex items-start justify-between gap-2">
-                <div className="min-w-0">
-                  <span className="text-[11px] font-bold text-emerald-700 dark:text-emerald-400">
-                    {term.cat}
-                  </span>
-                  <h2 className="text-base font-extrabold text-slate-900 dark:text-slate-50 mt-0.5">
-                    {term.ar}
-                  </h2>
-                  <div
-                    dir="ltr"
-                    className="text-xs font-mono-num font-semibold text-amber-700 dark:text-amber-300 text-right mt-0.5"
-                  >
-                    {term.fr}
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  onClick={() =>
-                    onSpeakChunks(
-                      splitTextIntoSpeechChunks(
-                        `${term.ar}. ${term.def}. المرجع: ${term.legalRef}`,
-                        `المعجم — ${term.ar}`,
-                        domId,
-                      ),
-                    )
-                  }
-                  aria-label={`استمع لتعريف ${term.ar}`}
-                  className="min-h-[38px] min-w-[38px] rounded-xl border border-slate-200 dark:border-slate-700 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0"
+              <div className="min-w-0">
+                <span className="text-[11px] font-bold text-emerald-700 dark:text-emerald-400">
+                  {term.cat}
+                </span>
+                <h2 className="text-base font-extrabold text-slate-900 dark:text-slate-50 mt-0.5">
+                  {term.ar}
+                </h2>
+                <div
+                  dir="ltr"
+                  className="text-xs font-mono-num font-semibold text-amber-700 dark:text-amber-300 text-right mt-0.5"
                 >
-                  <Volume2 className="w-4 h-4" />
-                </button>
+                  {term.fr}
+                </div>
               </div>
               <p className="text-xs sm:text-sm font-reading text-slate-700 dark:text-slate-300 leading-relaxed">
                 {term.def}

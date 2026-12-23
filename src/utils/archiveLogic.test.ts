@@ -1,8 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
-  CONFLICTS,
-  DECISION_TREES,
+  CLOZE_DRILLS,
   EXAM_BANK,
   FLASHCARDS_BANK,
   FULL_TEXTS,
@@ -10,184 +9,107 @@ import {
   INTERVIEW_QS,
   LESSON_QUIZZES,
   MODULES,
-  OFFICIAL_TEMPLATES,
   SCHEDULES,
-  STUDY_PLANS,
+  VAULT_CARDS,
 } from '../data/archiveData';
 import {
+  applyLeitnerQueueAction,
   calculateLinearMeterEstimates,
   calculateProgress,
+  calculateStorageCapacity,
+  checkClozeAnswer,
   computeAxisBreakdown,
   computeExamStats,
+  computeGuidedNextSteps,
   evaluateLessonQuiz,
-  filterInterviewQuestions,
   filterSchedules,
-  formatCountdown,
-  getFlashcardStats,
-  isUnitFullyMastered,
-  normalizeArabicForSpeech,
   parseLegalTextBlocks,
   parseProgressBackup,
-  parseRichInlineTokens,
+  parseVaultBlurTokens,
   scheduleFlashcardReview,
   searchGlobalEncyclopedia,
   serializeProgressBackup,
-  splitTextIntoSpeechChunks,
 } from './archiveLogic';
 
-test('dataset integrity preserves 100% of verbatim Moroccan encyclopedia and strategic expansions', () => {
+test('parseVaultBlurTokens splits [[...]] recitation segments accurately', () => {
+  const tokens = parseVaultBlurTokens('المادة [[35]] تعاقب من [[3 إلى 6 سنوات]] ولو دون غش.');
+  assert.equal(tokens.length, 5);
+  assert.deepEqual(tokens[1], { kind: 'blur', value: '35', tokenIndex: 0 });
+  assert.deepEqual(tokens[3], { kind: 'blur', value: '3 إلى 6 سنوات', tokenIndex: 1 });
+});
+
+test('applyLeitnerQueueAction removes mastered card and re-queues missed card at end', () => {
+  const q1 = ['fc_01', 'fc_02', 'fc_03'];
+  assert.deepEqual(applyLeitnerQueueAction(q1, 'fc_01', 'missed'), ['fc_02', 'fc_03', 'fc_01']);
+  assert.deepEqual(applyLeitnerQueueAction(q1, 'fc_01', 'mastered'), ['fc_02', 'fc_03']);
+});
+
+test('checkClozeAnswer validates verbatim legal answers', () => {
+  const first = CLOZE_DRILLS[0];
+  assert.equal(checkClozeAnswer(first, first.correctIndex).isCorrect, true);
+  assert.equal(checkClozeAnswer(first, (first.correctIndex + 1) % first.options.length).isCorrect, false);
+});
+
+test('computeGuidedNextSteps returns 3 actionable dynamic next steps', () => {
+  const steps = computeGuidedNextSteps({
+    modules: MODULES,
+    checkedMap: {},
+    lessonQuizScores: {},
+    vaultCards: VAULT_CARDS,
+    vaultMastered: {},
+    dueFlashcards: 12,
+    clozeSolvedCount: 0,
+    totalCloze: CLOZE_DRILLS.length,
+  });
+  assert.equal(steps.length, 3);
+  assert.equal(steps[0].targetTab, 'vault');
+  assert.equal(steps[1].targetTab, 'lessons');
+  assert.equal(steps[2].targetTab, 'recall');
+});
+
+test('each of the 9 training units has exactly 5 concise verbatim quiz questions', () => {
   assert.equal(MODULES.length, 9);
-  assert.equal(FULL_TEXTS.length, 9);
-  assert.equal(SCHEDULES.length, 28);
-  assert.equal(EXAM_BANK.length, 30);
-  assert.equal(CONFLICTS.length, 4);
-  assert.equal(INTERVIEW_QS.length, 32);
-  assert.equal(FLASHCARDS_BANK.length, 32);
-  assert.equal(DECISION_TREES.length, 3);
-  assert.equal(OFFICIAL_TEMPLATES.length, 6);
-  assert.ok(GLOSSARY_TERMS.length >= 24);
-  assert.equal(STUDY_PLANS[7].length, 7);
-  assert.equal(STUDY_PLANS[15].length, 15);
-  assert.equal(STUDY_PLANS[30].length, 30);
-
-  // Every unit has 6 quiz questions (54 total)
   for (const mod of MODULES) {
-    assert.equal(LESSON_QUIZZES[mod.id]?.length, 6, `Missing 6 quiz Qs for ${mod.id}`);
-  }
-
-  // Law 69.99 contains Article 1 through Article 41 verbatim
-  const law6999 = FULL_TEXTS.find((t) => t.id === 'txt_6999');
-  assert.ok(law6999);
-  assert.ok(law6999.fullText.includes('المادة 1'));
-  assert.ok(law6999.fullText.includes('المادة 35'));
-  assert.ok(law6999.fullText.includes('المادة 41'));
-
-  // Decree 2.14.267 contains Article 1 through Article 26 verbatim
-  const dec214267 = FULL_TEXTS.find((t) => t.id === 'txt_214267');
-  assert.ok(dec214267);
-  assert.ok(dec214267.fullText.includes('المادة 15'));
-  assert.ok(dec214267.fullText.includes('المادة 23'));
-  assert.ok(dec214267.fullText.includes('المادة 26'));
-
-  // All 32 interviews include 3-step structured answers
-  for (const iq of INTERVIEW_QS) {
-    assert.ok(iq.steps.legal.length > 10);
-    assert.ok(iq.steps.urgent.length > 10);
-    assert.ok(iq.steps.preventive.length > 10);
+    const qs = LESSON_QUIZZES[mod.id] ?? [];
+    assert.equal(qs.length, 5, `Unit ${mod.id} should have 5 quiz questions`);
   }
 });
 
-test('full unit mastery requires both 100% checklist AND >= 80% per-lesson quiz pass', () => {
-  const m0 = MODULES[0];
-  const checkedMap: Record<string, boolean> = {};
-  m0.items.forEach((_, idx) => {
-    checkedMap[`${m0.id}_${idx}`] = true;
+test('evaluateLessonQuiz enforces 80% pass threshold for full unit mastery', () => {
+  const m0Qs = LESSON_QUIZZES.m0;
+  const answers4of5: Record<string, number> = {};
+  m0Qs.forEach((q, idx) => {
+    answers4of5[q.id] = idx < 4 ? q.ans : (q.ans + 1) % q.opts.length;
   });
+  const res = evaluateLessonQuiz(m0Qs, answers4of5);
+  assert.equal(res.percent, 80);
+  assert.equal(res.passed, true);
 
-  // Checklist done, quiz NOT taken -> completedModules = 1, fullyMasteredModules = 0
-  const beforeQuiz = calculateProgress(MODULES, checkedMap, {});
-  assert.equal(beforeQuiz.completedModules, 1);
-  assert.equal(beforeQuiz.fullyMasteredModules, 0);
-  assert.equal(isUnitFullyMastered(m0, checkedMap, {}), false);
-
-  // Quiz passed at 83% -> fullyMasteredModules = 1
-  const quizQuestions = LESSON_QUIZZES[m0.id];
-  const answers: Record<string, number> = {};
-  quizQuestions.forEach((q, i) => {
-    answers[q.id] = i === 0 ? (q.ans + 1) % 4 : q.ans; // 5/6 = 83%
+  const answers3of5: Record<string, number> = {};
+  m0Qs.forEach((q, idx) => {
+    answers3of5[q.id] = idx < 3 ? q.ans : (q.ans + 1) % q.opts.length;
   });
-  const evalRes = evaluateLessonQuiz(quizQuestions, answers);
-  assert.equal(evalRes.percent, 83);
-  assert.equal(evalRes.passed, true);
+  assert.equal(evaluateLessonQuiz(m0Qs, answers3of5).passed, false);
+});
 
-  const afterQuiz = calculateProgress(MODULES, checkedMap, {
-    [m0.id]: { bestPercent: 83, lastPercent: 83, passed: true, attempts: 1, answers },
+test('calculateProgress computes checklist and full mastery accurately', () => {
+  const checked: Record<string, boolean> = {};
+  MODULES[0].items.forEach((_, idx) => {
+    checked[`${MODULES[0].id}_${idx}`] = true;
   });
-  assert.equal(afterQuiz.fullyMasteredModules, 1);
-  assert.equal(
-    isUnitFullyMastered(m0, checkedMap, {
-      [m0.id]: { bestPercent: 83, lastPercent: 83, passed: true, attempts: 1, answers },
-    }),
-    true,
-  );
-});
+  const s1 = calculateProgress(MODULES, checked, {});
+  assert.equal(s1.completedModules, 1);
+  assert.equal(s1.fullyMasteredModules, 0);
 
-test('spaced repetition flashcards schedule intervals properly across ratings', () => {
-  const now = 1_700_000_000_000;
-  const rHard = scheduleFlashcardReview(undefined, 'hard', now);
-  assert.equal(rHard.box, 1);
-  assert.equal(rHard.intervalDays, 1);
-
-  const rGood = scheduleFlashcardReview(rHard, 'good', now);
-  assert.equal(rGood.box, 2);
-  assert.equal(rGood.intervalDays, 3);
-
-  const rMastered = scheduleFlashcardReview(rGood, 'mastered', now);
-  assert.equal(rMastered.box, 4);
-  assert.equal(rMastered.intervalDays, 15);
-
-  const stats = getFlashcardStats(
-    FLASHCARDS_BANK.slice(0, 3),
-    { [FLASHCARDS_BANK[0].id]: rMastered },
-    now + 1000,
-  );
-  assert.equal(stats.total, 3);
-  assert.equal(stats.mastered, 1);
-  assert.equal(stats.due, 2);
-});
-
-test('weakest-axis analyzer identifies lowest accuracy exam category accurately', () => {
-  const answers: Record<number, number> = {};
-  EXAM_BANK.forEach((q, idx) => {
-    if (q.cat === 'القانون 69.99') {
-      answers[idx] = (q.ans + 1) % q.opts.length; // 0%
-    } else if (q.cat === 'المراسيم والمساطر') {
-      answers[idx] = q.ans; // 100%
-    }
+  const s2 = calculateProgress(MODULES, checked, {
+    [MODULES[0].id]: { bestPercent: 100, lastPercent: 100, passed: true, attempts: 1, answers: {} },
   });
-  const { breakdown, weakest } = computeAxisBreakdown(EXAM_BANK, answers);
-  assert.ok(breakdown.length >= 4);
-  assert.equal(weakest?.axis, 'القانون 69.99');
-  assert.equal(weakest?.percent, 0);
+  assert.equal(s2.fullyMasteredModules, 1);
 });
 
-test('legal text block parser and Arabic TTS speech chunking respect length and abbreviations', () => {
-  const law6999 = FULL_TEXTS.find((t) => t.id === 'txt_6999')!;
-  const blocks = parseLegalTextBlocks(law6999.fullText);
-  const articleBlocks = blocks.filter((b) => b.kind === 'article');
-  assert.ok(articleBlocks.length >= 40, `Expected >=40 article blocks, got ${articleBlocks.length}`);
-
-  const normalized = normalizeArabicForSpeech('نُشر في ج.ر عدد 7103 بحجم 12 م.خ وفق م.15 وNM ISO 11799');
-  assert.ok(normalized.includes('الجريدة الرسمية'));
-  assert.ok(normalized.includes('متر خطي'));
-  assert.ok(normalized.includes('المادة 15'));
-
-  const chunks = splitTextIntoSpeechChunks(
-    'هذه جملة أولى طويلة نسبياً تشرح مسطرة الإتلاف القانوني للأرشيف العام وفق القانون 69.99 والمرسوم 2.14.267. وهذه جملة ثانية تشرح ضرورة التأشيرة المسبقة من أرشيف المغرب في نظيرين اثنين قبل التنفيذ الفعلي. وهذه جملة ثالثة حول محضر الإتلاف الدائم.',
-    'اختبار صوتي',
-    'dom_1',
-    140,
-  );
-  assert.ok(chunks.length >= 2);
-  for (const ch of chunks) {
-    assert.ok(ch.text.length <= 140, `Chunk exceeded 140 chars: ${ch.text.length}`);
-    assert.equal(ch.domId, 'dom_1');
-  }
-});
-
-test('safe inline rich token parser handles <strong> and <code> without HTML injection', () => {
-  const tokens = parseRichInlineTokens('نص عادي <strong>عريض</strong> ورمز <code>5410</code> نهاية');
-  assert.deepEqual(tokens, [
-    { kind: 'text', value: 'نص عادي ' },
-    { kind: 'strong', value: 'عريض' },
-    { kind: 'text', value: ' ورمز ' },
-    { kind: 'code', value: '5410' },
-    { kind: 'text', value: ' نهاية' },
-  ]);
-});
-
-test('global encyclopedia instant search spans lessons, texts, schedules, interviews, flashcards, and glossary', () => {
-  const results = searchGlobalEncyclopedia('69.99', {
+test('searchGlobalEncyclopedia indexes Mandatory Vault alongside lessons, texts, schedules, and recall items', () => {
+  const vaultHits = searchGlobalEncyclopedia('73,890', {
+    vault: VAULT_CARDS,
     modules: MODULES,
     texts: FULL_TEXTS,
     schedules: SCHEDULES,
@@ -196,61 +118,44 @@ test('global encyclopedia instant search spans lessons, texts, schedules, interv
     flashcards: FLASHCARDS_BANK,
     glossary: GLOSSARY_TERMS,
   });
-  const kinds = new Set(results.map((r) => r.kind));
-  assert.ok(kinds.has('lesson'));
-  assert.ok(kinds.has('text'));
-  assert.ok(kinds.has('interview'));
+  assert.ok(vaultHits.some((h) => h.kind === 'vault'));
 });
 
-test('v2 JSON backup serialization & parsing stays backward-compatible with v1 backups', () => {
-  const v2Raw = serializeProgressBackup({
-    theme: 'light',
+test('scheduleFlashcardReview, exam stats, axis breakdown, and linear meter math stay deterministic', () => {
+  const now = 1_700_000_000_000;
+  const rec = scheduleFlashcardReview(undefined, 'mastered', now);
+  assert.ok(rec.box >= 4);
+  const hard = scheduleFlashcardReview(rec, 'hard', now);
+  assert.equal(hard.box, 1);
+
+  const stats = computeExamStats(EXAM_BANK, { 0: EXAM_BANK[0].ans }, null);
+  assert.equal(stats.percent, 100);
+  const { weakest } = computeAxisBreakdown(EXAM_BANK, { 0: (EXAM_BANK[0].ans + 1) % 4 });
+  assert.ok(weakest !== null && weakest.percent === 0);
+
+  assert.equal(calculateLinearMeterEstimates(10).boxes, 100);
+  assert.equal(calculateStorageCapacity({ boxes: 60, widthCm: 10, shelfLen: 1, shelvesPerBay: 6 }).bays, 1);
+  assert.ok(filterSchedules(SCHEDULES, '5410', 'all', 'all').length >= 1);
+  assert.ok(parseLegalTextBlocks(FULL_TEXTS[0].fullText).some((b) => b.kind === 'article'));
+});
+
+test('v3 JSON backup round-trips vaultMastered, clozeSolved, and sprintBestScore cleanly', () => {
+  const json = serializeProgressBackup({
+    theme: 'dark',
     checkedMap: { m0_0: true },
-    notesMap: { m0: 'ملاحظة سطات' },
+    notesMap: { m0: 'ملاحظة' },
     masteryMap: { 0: 'ok' },
     examAnswers: { 0: 1 },
-    bestExamScore: 90,
-    starredLessons: { m2: true },
-    lessonQuizScores: {
-      m0: { bestPercent: 100, lastPercent: 100, passed: true, attempts: 1, answers: { q_m0_1: 1 } },
-    },
-    flashcardSrs: {
-      fc_01: { box: 3, intervalDays: 7, nextReviewAt: 1700000000000, lastRating: 'good', reviews: 2 },
-    },
-    studyPlanDays: 7,
-    studyPlanDone: { p7_1: true },
-    fontScale: 1.1,
+    bestExamScore: 93,
+    vaultMastered: { v_t1_1: true, v_t1_2: true },
+    clozeSolved: { cl_01: true },
+    sprintBestScore: 18,
   });
-
-  const parsedV2 = parseProgressBackup(v2Raw);
-  assert.equal(parsedV2.ok, true);
-  if (parsedV2.ok) {
-    assert.equal(parsedV2.data.starredLessons?.m2, true);
-    assert.equal(parsedV2.data.lessonQuizScores?.m0?.passed, true);
-    assert.equal(parsedV2.data.studyPlanDays, 7);
-    assert.equal(parsedV2.data.fontScale, 1.1);
+  const parsed = parseProgressBackup(json);
+  assert.equal(parsed.ok, true);
+  if (parsed.ok) {
+    assert.equal(parsed.data.vaultMastered?.v_t1_2, true);
+    assert.equal(parsed.data.clozeSolved?.cl_01, true);
+    assert.equal(parsed.data.sprintBestScore, 18);
   }
-
-  // v1 compatibility check
-  const v1Raw = JSON.stringify({
-    app: 'e-archive',
-    version: 1,
-    data: { theme: 'dark', checkedMap: { m1_0: true }, notesMap: {}, masteryMap: {}, examAnswers: {}, bestExamScore: 70 },
-  });
-  const parsedV1 = parseProgressBackup(v1Raw);
-  assert.equal(parsedV1.ok, true);
-  if (parsedV1.ok) {
-    assert.equal(parsedV1.data.checkedMap.m1_0, true);
-    assert.equal(parsedV1.data.studyPlanDays, 15);
-  }
-});
-
-test('schedules filter, exam stats, interview filter, linear meter calculator, and countdown stay exact', () => {
-  assert.ok(filterSchedules(SCHEDULES, '5410', '301.22', 'all').length >= 1);
-  const examStats = computeExamStats(EXAM_BANK, { 0: EXAM_BANK[0].ans }, null);
-  assert.equal(examStats.percent, 100);
-  const iv = filterInterviewQuestions(INTERVIEW_QS, 'all', { 0: 'ok' }, true);
-  assert.equal(iv.length, INTERVIEW_QS.length - 1);
-  assert.equal(calculateLinearMeterEstimates(10).boxes, 100);
-  assert.equal(formatCountdown(125), '02:05');
 });

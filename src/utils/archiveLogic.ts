@@ -1,5 +1,5 @@
 import type {
-  AudioChunk,
+  ClozeQuestion,
   ExamQuestion,
   FlashcardItem,
   FlashcardRating,
@@ -7,6 +7,7 @@ import type {
   FullLegalText,
   GlobalSearchResult,
   GlossaryTerm,
+  GuidedStep,
   InterviewQuestion,
   LessonQuizQuestion,
   LessonQuizScore,
@@ -15,6 +16,7 @@ import type {
   StudyPlanDuration,
   ThemeMode,
   TrainingModule,
+  VaultCard,
 } from '../types/archive';
 
 export const STORAGE_KEYS = {
@@ -30,6 +32,9 @@ export const STORAGE_KEYS = {
   studyPlanDays: 'arch_study_plan_days_v2',
   studyPlanDone: 'arch_study_plan_done_v2',
   fontScale: 'arch_font_scale_v2',
+  vaultMastered: 'arch_vault_mastered_v3',
+  clozeSolved: 'arch_cloze_solved_v3',
+  sprintBestScore: 'arch_sprint_best_v3',
 } as const;
 
 export const LESSON_PASS_THRESHOLD = 80;
@@ -47,11 +52,14 @@ export interface ProgressBackupData {
   studyPlanDays?: StudyPlanDuration;
   studyPlanDone?: Record<string, boolean>;
   fontScale?: number;
+  vaultMastered?: Record<string, boolean>;
+  clozeSolved?: Record<string, boolean>;
+  sprintBestScore?: number | null;
 }
 
 export interface ProgressBackupFile {
   app: 'e-archive';
-  version: 1 | 2;
+  version: 1 | 2 | 3;
   exportedAt: string;
   data: ProgressBackupData;
 }
@@ -148,7 +156,7 @@ export function normalizeArabicText(input: string): string {
 }
 
 export function stripRichTags(input: string): string {
-  return input.replace(/<\/?(strong|code|em|b|i)>/gi, '');
+  return input.replace(/<\/?(strong|code|em|b|i)>/gi, '').replace(/\[\[|\]\]/g, '');
 }
 
 export interface RichInlineToken {
@@ -168,6 +176,35 @@ export function parseRichInlineTokens(input: string): RichInlineToken[] {
     }
     const tag = match[1].toLowerCase() === 'code' ? 'code' : 'strong';
     tokens.push({ kind: tag, value: match[2] });
+    lastIndex = regex.lastIndex;
+  }
+
+  if (lastIndex < input.length) {
+    tokens.push({ kind: 'text', value: input.slice(lastIndex) });
+  }
+
+  return tokens;
+}
+
+export interface VaultBlurToken {
+  kind: 'text' | 'blur';
+  value: string;
+  tokenIndex?: number;
+}
+
+export function parseVaultBlurTokens(input: string): VaultBlurToken[] {
+  const tokens: VaultBlurToken[] = [];
+  const regex = /\[\[([\s\S]*?)\]\]/g;
+  let lastIndex = 0;
+  let blurCounter = 0;
+  let match: RegExpExecArray | null;
+
+  while ((match = regex.exec(input)) !== null) {
+    if (match.index > lastIndex) {
+      tokens.push({ kind: 'text', value: input.slice(lastIndex, match.index) });
+    }
+    tokens.push({ kind: 'blur', value: match[1], tokenIndex: blurCounter });
+    blurCounter += 1;
     lastIndex = regex.lastIndex;
   }
 
@@ -226,84 +263,6 @@ export function parseLegalTextBlocks(fullText: string): LegalTextBlock[] {
     }
   }
   return blocks;
-}
-
-export function normalizeArabicForSpeech(input: string): string {
-  return stripRichTags(input)
-    .replace(/ج\.ر/g, 'الجريدة الرسمية')
-    .replace(/م\.خ/g, 'متر خطي')
-    .replace(/م\.(\d+)/g, 'المادة $1')
-    .replace(/ق\.ج/g, 'القانون الجنائي')
-    .replace(/NM\s*ISO/gi, 'المعيار المغربي إيزو')
-    .replace(/ISO/gi, 'إيزو')
-    .replace(/CRAs?/g, 'مراكز الحفظ الجهوية')
-    .replace(/DGSSI/g, 'المديرية العامة لأمن نظم المعلومات')
-    .replace(/\s+/g, ' ')
-    .trim();
-}
-
-export function splitTextIntoSpeechChunks(
-  rawText: string,
-  title: string,
-  domId?: string,
-  maxLen = 195,
-): AudioChunk[] {
-  const cleaned = normalizeArabicForSpeech(rawText);
-  if (!cleaned) return [];
-
-  const sentences = cleaned.split(/(?<=[.!؟؛:\n])\s+/).filter(Boolean);
-  const chunks: AudioChunk[] = [];
-  let buffer = '';
-
-  const flush = () => {
-    const trimmed = buffer.trim();
-    if (trimmed) {
-      chunks.push({ text: trimmed, title, domId });
-    }
-    buffer = '';
-  };
-
-  for (const sentence of sentences) {
-    if (sentence.length > maxLen) {
-      flush();
-      const subParts = sentence.split(/(?<=[،,])\s+/);
-      let subBuf = '';
-      for (const part of subParts) {
-        if ((subBuf + ' ' + part).trim().length <= maxLen) {
-          subBuf = (subBuf + ' ' + part).trim();
-        } else {
-          if (subBuf) chunks.push({ text: subBuf, title, domId });
-          if (part.length <= maxLen) {
-            subBuf = part;
-          } else {
-            const words = part.split(' ');
-            let wBuf = '';
-            for (const w of words) {
-              if ((wBuf + ' ' + w).trim().length <= maxLen) {
-                wBuf = (wBuf + ' ' + w).trim();
-              } else {
-                if (wBuf) chunks.push({ text: wBuf, title, domId });
-                wBuf = w;
-              }
-            }
-            subBuf = wBuf;
-          }
-        }
-      }
-      if (subBuf) chunks.push({ text: subBuf, title, domId });
-      continue;
-    }
-
-    if ((buffer + ' ' + sentence).trim().length <= maxLen) {
-      buffer = (buffer + ' ' + sentence).trim();
-    } else {
-      flush();
-      buffer = sentence;
-    }
-  }
-  flush();
-
-  return chunks;
 }
 
 export function filterSchedules(
@@ -414,7 +373,7 @@ export function scheduleFlashcardReview(
   } else if (rating === 'good') {
     nextBox = Math.min(5, currentBox + 1);
   } else {
-    nextBox = Math.min(5, Math.max(3, currentBox + 2));
+    nextBox = Math.min(5, Math.max(4, currentBox + 2));
   }
 
   const intervalDays = SRS_BOX_DAYS[nextBox - 1];
@@ -427,6 +386,23 @@ export function scheduleFlashcardReview(
     lastRating: rating,
     reviews: (prev?.reviews ?? 0) + 1,
   };
+}
+
+/**
+ * Leitner active session queue progression:
+ * - 'mastered' removes the current card from the session queue.
+ * - 'missed' pushes the card to the end of the session queue so it loops back until mastered.
+ */
+export function applyLeitnerQueueAction(
+  queue: string[],
+  currentCardId: string,
+  outcome: 'mastered' | 'missed',
+): string[] {
+  const remaining = queue.filter((id) => id !== currentCardId);
+  if (outcome === 'missed') {
+    return [...remaining, currentCardId];
+  }
+  return remaining;
 }
 
 export function getFlashcardStats(
@@ -460,6 +436,83 @@ export function getFlashcardStats(
   return { total: cards.length, due, mastered, hard, reviewed };
 }
 
+export function checkClozeAnswer(
+  question: ClozeQuestion,
+  selectedIndex: number,
+): { isCorrect: boolean; correctOption: string } {
+  return {
+    isCorrect: selectedIndex === question.correctIndex,
+    correctOption: question.options[question.correctIndex] ?? '',
+  };
+}
+
+export function computeGuidedNextSteps(params: {
+  modules: TrainingModule[];
+  checkedMap: Record<string, boolean>;
+  lessonQuizScores: Record<string, LessonQuizScore>;
+  vaultCards: VaultCard[];
+  vaultMastered: Record<string, boolean>;
+  dueFlashcards: number;
+  clozeSolvedCount: number;
+  totalCloze: number;
+}): GuidedStep[] {
+  const nextModule =
+    params.modules.find((m) => !isUnitFullyMastered(m, params.checkedMap, params.lessonQuizScores)) ??
+    params.modules[0];
+
+  const remainingTier1 = params.vaultCards.filter((c) => c.tier === 1 && !params.vaultMastered[c.id]);
+  const remainingVault = params.vaultCards.filter((c) => !params.vaultMastered[c.id]);
+
+  const step1: GuidedStep = {
+    id: 'guide_vault',
+    badge: 'الخطوة 1 · حفظ إلزامي',
+    title:
+      remainingTier1.length > 0
+        ? `ثبّت ${remainingTier1.length} بطاقات خطوط حمراء في الخزنة`
+        : remainingVault.length > 0
+          ? `أتمم ${remainingVault.length} بطاقات متبقية في خزنة الحفظ`
+          : 'راجع خزنة الحفظ بوضع التسميع الذاتي',
+    detail:
+      remainingTier1.length > 0
+        ? 'ابدأ بالمستوى 1 (م.46، الزجر 35–37، الآجال، 2.14.267)'
+        : 'ممتاز! اختبر ذاكرتك بوضع التعتيم والتسميع',
+    targetTab: 'vault',
+  };
+
+  const step2: GuidedStep = {
+    id: 'guide_lesson',
+    badge: 'الخطوة 2 · فهم وتعميق',
+    title: `تابع الوحدة ${nextModule.num}: ${nextModule.tag}`,
+    detail: nextModule.title,
+    targetTab: 'lessons',
+    targetId: nextModule.id,
+  };
+
+  const step3: GuidedStep =
+    params.clozeSolvedCount < params.totalCloze
+      ? {
+          id: 'guide_recall',
+          badge: 'الخطوة 3 · تسميع نشط',
+          title:
+            params.dueFlashcards > 0
+              ? `راجع ${Math.min(8, params.dueFlashcards)} بطاقات أو اختبر الـ 60 ثانية`
+              : 'أنجز تمارين ملء الفراغ للأرقام والمواد',
+          detail: 'مختبر التسميع النشط (لايتنر + ملء الفراغ + 60 ثانية + QCM)',
+          targetTab: 'recall',
+          recallMode: params.dueFlashcards > 0 ? 'flashcards' : 'cloze',
+        }
+      : {
+          id: 'guide_sprint',
+          badge: 'الخطوة 3 · اختبار السرعة',
+          title: 'تحدّي الـ 60 ثانية للاسترجاع أمام اللجنة',
+          detail: 'اختبر سرعة البديهة القانونية والرقمية قبل المقابلة',
+          targetTab: 'recall',
+          recallMode: 'sprint',
+        };
+
+  return [step1, step2, step3];
+}
+
 export function filterInterviewQuestions(
   questions: InterviewQuestion[],
   category: string,
@@ -478,6 +531,7 @@ export function filterInterviewQuestions(
 export function searchGlobalEncyclopedia(
   query: string,
   datasets: {
+    vault?: VaultCard[];
     modules: TrainingModule[];
     texts: FullLegalText[];
     schedules: RetentionSchedule[];
@@ -486,12 +540,27 @@ export function searchGlobalEncyclopedia(
     flashcards: FlashcardItem[];
     glossary: GlossaryTerm[];
   },
-  limit = 28,
+  limit = 32,
 ): GlobalSearchResult[] {
   const q = normalizeArabicText(query);
   if (q.length < 2) return [];
 
   const results: GlobalSearchResult[] = [];
+
+  for (const vc of datasets.vault ?? []) {
+    const cleanBody = stripRichTags(`${vc.tag} ${vc.title} ${vc.summary} ${vc.bullets.join(' ')} ${vc.legalRef}`);
+    if (normalizeArabicText(cleanBody).includes(q)) {
+      results.push({
+        id: `res_vault_${vc.id}`,
+        kind: 'vault',
+        kindLabel: `خزنة الحفظ · م${vc.tier}`,
+        title: vc.title,
+        snippet: stripRichTags(vc.summary),
+        targetTab: 'vault',
+        targetId: vc.id,
+      });
+    }
+  }
 
   for (const mod of datasets.modules) {
     const body = stripRichTags(
@@ -573,8 +642,9 @@ export function searchGlobalEncyclopedia(
         kindLabel: 'اختبار QCM',
         title: ex.q,
         snippet: ex.exp,
-        targetTab: 'exams',
+        targetTab: 'recall',
         targetId: String(i),
+        recallMode: 'qcm',
       });
     }
   }
@@ -585,11 +655,12 @@ export function searchGlobalEncyclopedia(
       results.push({
         id: `res_fc_${fc.id}`,
         kind: 'flashcard',
-        kindLabel: 'بطاقة ذكية',
+        kindLabel: 'بطاقة تسميع',
         title: fc.front,
         snippet: fc.back.replace(/\n/g, ' · '),
-        targetTab: 'flashcards',
+        targetTab: 'recall',
         targetId: fc.id,
+        recallMode: 'flashcards',
       });
     }
   }
@@ -683,7 +754,7 @@ export function saveLocalState<T>(key: string, value: T): void {
 export function serializeProgressBackup(data: ProgressBackupData): string {
   const payload: ProgressBackupFile = {
     app: 'e-archive',
-    version: 2,
+    version: 3,
     exportedAt: new Date().toISOString(),
     data,
   };
@@ -721,6 +792,9 @@ export function parseProgressBackup(
     'lessonQuizScores',
     'flashcardSrs',
     'studyPlanDone',
+    'vaultMastered',
+    'clozeSolved',
+    'sprintBestScore',
   ].some((k) => k in container);
 
   if (!hasRecognizedKey) {
@@ -838,6 +912,27 @@ export function parseProgressBackup(
       ? Number(container.fontScale.toFixed(2))
       : 1;
 
+  const vaultMastered: Record<string, boolean> = {};
+  if (container.vaultMastered && typeof container.vaultMastered === 'object') {
+    for (const [k, v] of Object.entries(container.vaultMastered as Record<string, unknown>)) {
+      if (typeof v === 'boolean') vaultMastered[k] = v;
+    }
+  }
+
+  const clozeSolved: Record<string, boolean> = {};
+  if (container.clozeSolved && typeof container.clozeSolved === 'object') {
+    for (const [k, v] of Object.entries(container.clozeSolved as Record<string, unknown>)) {
+      if (typeof v === 'boolean') clozeSolved[k] = v;
+    }
+  }
+
+  const sprintBestScore =
+    typeof container.sprintBestScore === 'number' &&
+    Number.isFinite(container.sprintBestScore) &&
+    container.sprintBestScore >= 0
+      ? Math.round(container.sprintBestScore)
+      : null;
+
   return {
     ok: true,
     data: {
@@ -853,6 +948,9 @@ export function parseProgressBackup(
       studyPlanDays,
       studyPlanDone,
       fontScale,
+      vaultMastered,
+      clozeSolved,
+      sprintBestScore,
     },
   };
 }

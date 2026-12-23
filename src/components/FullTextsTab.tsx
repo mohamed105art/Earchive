@@ -1,18 +1,13 @@
-import { Check, Copy, Scale, Search, Volume2 } from 'lucide-react';
+import { Check, Copy, Scale, Search } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
-import type { AudioChunk, FullLegalText } from '../types/archive';
-import {
-  normalizeArabicText,
-  parseLegalTextBlocks,
-  splitTextIntoSpeechChunks,
-} from '../utils/archiveLogic';
+import type { FullLegalText } from '../types/archive';
+import { normalizeArabicText, parseLegalTextBlocks } from '../utils/archiveLogic';
 
 interface FullTextsTabProps {
   texts: FullLegalText[];
   focusedTextId: string | null;
   initialSearch?: string;
   focusNonce: number;
-  onSpeakChunks: (chunks: AudioChunk[]) => void;
   onNotify: (msg: string) => void;
 }
 
@@ -44,7 +39,6 @@ export function FullTextsTab({
   focusedTextId,
   initialSearch = '',
   focusNonce,
-  onSpeakChunks,
   onNotify,
 }: FullTextsTabProps) {
   const [selectedId, setSelectedId] = useState<string>(texts[0]?.id ?? 'txt_6999');
@@ -94,22 +88,6 @@ export function FullTextsTab({
     } catch {
       onNotify('تعذر النسخ التلقائي؛ يمكنك التحديد والنسخ يدوياً');
     }
-  };
-
-  const handleSpeakFromBlock = (startIdx: number) => {
-    const queue: AudioChunk[] = [];
-    for (let i = startIdx; i < blocks.length; i += 1) {
-      const b = blocks[i];
-      const textStr = b.label ? `${b.label}. ${b.text}` : b.text;
-      queue.push(
-        ...splitTextIntoSpeechChunks(
-          textStr,
-          `${activeText.badge} — ${b.label ?? activeText.title}`,
-          `legal_blk_${activeText.id}_${i}`,
-        ),
-      );
-    }
-    onSpeakChunks(queue);
   };
 
   return (
@@ -200,18 +178,11 @@ export function FullTextsTab({
               </div>
               <button
                 type="button"
-                onClick={() => handleSpeakFromBlock(0)}
+                onClick={handleCopyFullText}
                 className="min-h-[44px] px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center justify-center gap-1.5 shrink-0"
               >
-                <Volume2 className="w-4 h-4" /> استمع للنص كاملاً
-              </button>
-              <button
-                type="button"
-                onClick={handleCopyFullText}
-                className="min-h-[44px] px-3.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200 flex items-center justify-center gap-1.5 shrink-0"
-              >
-                {copied ? <Check className="w-4 h-4 text-emerald-500" /> : <Copy className="w-4 h-4" />}
-                <span>{copied ? 'تم النسخ' : 'نسخ النص'}</span>
+                {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
+                <span>{copied ? 'تم النسخ' : 'نسخ النص الكامل'}</span>
               </button>
             </div>
 
@@ -255,18 +226,10 @@ export function FullTextsTab({
                         : 'bg-slate-50/80 dark:bg-[#121c30]/55 border-slate-200/80 dark:border-slate-800'
                     }`}
                   >
-                    <div className="flex items-center justify-between gap-2 mb-1.5">
+                    <div className="mb-1.5">
                       <span className="text-sm font-extrabold text-emerald-700 dark:text-emerald-400">
                         <HighlightMatch text={blk.label ?? ''} query={inDocQuery} />
                       </span>
-                      <button
-                        type="button"
-                        onClick={() => handleSpeakFromBlock(idx)}
-                        aria-label={`استمع ابتداءً من ${blk.label}`}
-                        className="min-h-[34px] px-2.5 rounded-lg text-[11px] font-bold text-slate-600 dark:text-slate-300 hover:text-emerald-600 dark:hover:text-emerald-400 hover:bg-emerald-500/10 flex items-center gap-1"
-                      >
-                        <Volume2 className="w-3.5 h-3.5" /> استمع من هنا
-                      </button>
                     </div>
                     <p className="text-slate-800 dark:text-slate-200 whitespace-pre-line">
                       <HighlightMatch text={blk.text} query={inDocQuery} />

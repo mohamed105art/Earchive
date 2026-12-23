@@ -1,13 +1,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { ActiveRecallLabTab } from './components/ActiveRecallLabTab';
 import { AppShellNav, WorkspaceUtilityBar } from './components/AppShellNav';
-import { AudioDock } from './components/AudioDock';
 import { ConflictsTab } from './components/ConflictsTab';
 import { DecisionTreesTab } from './components/DecisionTreesTab';
-import { ExamsTab } from './components/ExamsTab';
-import { FlashcardsTab } from './components/FlashcardsTab';
 import { FullTextsTab } from './components/FullTextsTab';
 import { GlobalSearchModal } from './components/GlobalSearchModal';
 import { GlossaryTab } from './components/GlossaryTab';
+import { GuidedRibbon } from './components/GuidedRibbon';
 import { InterviewTab } from './components/InterviewTab';
 import { LessonsTab } from './components/LessonsTab';
 import { SchedulesTab } from './components/SchedulesTab';
@@ -16,7 +15,9 @@ import { StatsTab } from './components/StatsTab';
 import { StudyPlannerTab } from './components/StudyPlannerTab';
 import { TemplatesTab } from './components/TemplatesTab';
 import { Toast } from './components/Toast';
+import { VaultTab } from './components/VaultTab';
 import {
+  CLOZE_DRILLS,
   CONFLICTS,
   DECISION_TREES,
   EXAM_BANK,
@@ -28,15 +29,19 @@ import {
   MODULES,
   OFFICIAL_TEMPLATES,
   SCHEDULES,
+  SPRINT_QUESTIONS,
   STUDY_PLANS,
+  VAULT_CARDS,
+  VAULT_TIERS,
 } from './data/archiveData';
-import { useArabicTts } from './hooks/useArabicTts';
 import type {
   FlashcardRating,
   FlashcardSrsRecord,
   GlobalSearchResult,
+  GuidedStep,
   LessonQuizScore,
   MasteryStatus,
+  RecallMode,
   StudyPlanDuration,
   TabId,
   ThemeMode,
@@ -46,6 +51,7 @@ import {
   calculateProgress,
   computeAxisBreakdown,
   computeExamStats,
+  computeGuidedNextSteps,
   evaluateLessonQuiz,
   getFlashcardStats,
   loadLocalState,
@@ -56,16 +62,19 @@ import {
 } from './utils/archiveLogic';
 
 export default function App() {
-  const [activeTab, setActiveTab] = useState<TabId>('lessons');
+  const [activeTab, setActiveTab] = useState<TabId>('vault');
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [zenMode, setZenMode] = useState(false);
 
   // Deep-link focus pointers
+  const [focusedVaultId, setFocusedVaultId] = useState<string | null>(null);
   const [focusedModuleId, setFocusedModuleId] = useState<string | null>(null);
   const [focusedTextId, setFocusedTextId] = useState<string | null>(null);
   const [focusedInterviewId, setFocusedInterviewId] = useState<string | null>(null);
   const [focusedCardId, setFocusedCardId] = useState<string | null>(null);
+  const [recallMode, setRecallMode] = useState<RecallMode>('flashcards');
+  const [recallModeNonce, setRecallModeNonce] = useState(0);
   const [deepSearchQuery, setDeepSearchQuery] = useState<string>('');
   const [focusNonce, setFocusNonce] = useState(0);
 
@@ -80,6 +89,15 @@ export default function App() {
     return typeof saved === 'number' && saved >= 0.85 && saved <= 1.35 ? saved : 1;
   });
 
+  const [vaultMastered, setVaultMastered] = useState<Record<string, boolean>>(() =>
+    loadLocalState<Record<string, boolean>>(STORAGE_KEYS.vaultMastered, {}),
+  );
+  const [clozeSolved, setClozeSolved] = useState<Record<string, boolean>>(() =>
+    loadLocalState<Record<string, boolean>>(STORAGE_KEYS.clozeSolved, {}),
+  );
+  const [sprintBestScore, setSprintBestScore] = useState<number | null>(() =>
+    loadLocalState<number | null>(STORAGE_KEYS.sprintBestScore, null),
+  );
   const [checkedMap, setCheckedMap] = useState<Record<string, boolean>>(() =>
     loadLocalState<Record<string, boolean>>(STORAGE_KEYS.checked, {}),
   );
@@ -127,8 +145,6 @@ export default function App() {
     }, 2600);
   }, []);
 
-  const tts = useArabicTts(showToast);
-
   useEffect(() => {
     return () => {
       if (toastTimerRef.current !== null) {
@@ -166,6 +182,9 @@ export default function App() {
   }, [fontScale]);
 
   // Persistence sync
+  useEffect(() => saveLocalState(STORAGE_KEYS.vaultMastered, vaultMastered), [vaultMastered]);
+  useEffect(() => saveLocalState(STORAGE_KEYS.clozeSolved, clozeSolved), [clozeSolved]);
+  useEffect(() => saveLocalState(STORAGE_KEYS.sprintBestScore, sprintBestScore), [sprintBestScore]);
   useEffect(() => saveLocalState(STORAGE_KEYS.checked, checkedMap), [checkedMap]);
   useEffect(() => saveLocalState(STORAGE_KEYS.notes, notesMap), [notesMap]);
   useEffect(() => saveLocalState(STORAGE_KEYS.starred, starredLessons), [starredLessons]);
@@ -190,6 +209,14 @@ export default function App() {
     () => computeAxisBreakdown(EXAM_BANK, examAnswers),
     [examAnswers],
   );
+  const vaultMasteredCount = useMemo(
+    () => VAULT_CARDS.filter((c) => Boolean(vaultMastered[c.id])).length,
+    [vaultMastered],
+  );
+  const clozeSolvedCount = useMemo(
+    () => CLOZE_DRILLS.filter((c) => Boolean(clozeSolved[c.id])).length,
+    [clozeSolved],
+  );
   const notesCount = useMemo(
     () => Object.values(notesMap).filter((n) => n.trim().length > 0).length,
     [notesMap],
@@ -198,6 +225,21 @@ export default function App() {
   const masteredInterviewsCount = useMemo(
     () => INTERVIEW_QS.filter((_, i) => masteryMap[i] === 'ok').length,
     [masteryMap],
+  );
+
+  const guidedSteps = useMemo(
+    () =>
+      computeGuidedNextSteps({
+        modules: MODULES,
+        checkedMap,
+        lessonQuizScores,
+        vaultCards: VAULT_CARDS,
+        vaultMastered,
+        dueFlashcards: flashcardStats.due,
+        clozeSolvedCount,
+        totalCloze: CLOZE_DRILLS.length,
+      }),
+    [checkedMap, lessonQuizScores, vaultMastered, flashcardStats.due, clozeSolvedCount],
   );
 
   // Navigation Handlers
@@ -222,23 +264,68 @@ export default function App() {
       setFocusedTextId(targetId);
       setDeepSearchQuery('');
       setFocusNonce((n) => n + 1);
+    } else if (tab === 'vault' && targetId) {
+      setFocusedVaultId(targetId);
+      setFocusNonce((n) => n + 1);
     }
     setActiveTab(tab);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  const handleSelectGuidedStep = (step: GuidedStep) => {
+    if (step.targetTab === 'lessons' && step.targetId) {
+      setFocusedModuleId(step.targetId);
+      setFocusNonce((n) => n + 1);
+    } else if (step.targetTab === 'recall' && step.recallMode) {
+      setRecallMode(step.recallMode);
+      setRecallModeNonce((n) => n + 1);
+    }
+    setActiveTab(step.targetTab);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
   const handleSelectGlobalResult = (res: GlobalSearchResult) => {
     setDeepSearchQuery(res.searchQuery ?? '');
+    if (res.targetTab === 'vault' && res.targetId) setFocusedVaultId(res.targetId);
     if (res.targetTab === 'lessons' && res.targetId) setFocusedModuleId(res.targetId);
     if (res.targetTab === 'texts' && res.targetId) setFocusedTextId(res.targetId);
     if (res.targetTab === 'interview' && res.targetId) setFocusedInterviewId(res.targetId);
-    if (res.targetTab === 'flashcards' && res.targetId) setFocusedCardId(res.targetId);
+    if (res.targetTab === 'recall') {
+      if (res.recallMode) {
+        setRecallMode(res.recallMode);
+        setRecallModeNonce((n) => n + 1);
+      }
+      if (res.kind === 'flashcard' && res.targetId) {
+        setFocusedCardId(res.targetId);
+      }
+    }
     setFocusNonce((n) => n + 1);
     setActiveTab(res.targetTab);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   // Domain Actions
+  const handleToggleVaultMastered = (cardId: string) => {
+    setVaultMastered((prev) => {
+      const nextVal = !prev[cardId];
+      showToast(nextVal ? 'تم تثبيت البطاقة في خزنة الحفظ الإلزامي ✓' : 'أُعيدت البطاقة لقائمة المراجعة');
+      return { ...prev, [cardId]: nextVal };
+    });
+  };
+
+  const handleResetVault = () => {
+    setVaultMastered({});
+    showToast('تم تصفير تقدم خزنة الحفظ الإلزامي');
+  };
+
+  const handleMarkClozeSolved = (clozeId: string) => {
+    setClozeSolved((prev) => ({ ...prev, [clozeId]: true }));
+  };
+
+  const handleUpdateSprintBest = (score: number) => {
+    setSprintBestScore((prev) => (prev === null || score > prev ? score : prev));
+  };
+
   const handleToggleCheck = (key: string, checked: boolean) => {
     setCheckedMap((prev) => ({ ...prev, [key]: checked }));
   };
@@ -314,18 +401,13 @@ export default function App() {
     }));
     showToast(
       rating === 'mastered'
-        ? 'بطاقة متقنة! ستُجدول للمراجعة بعد 15–30 يوماً'
-        : rating === 'good'
-          ? 'تقييم جيد — أُدرجت للمراجعة المتباعدة'
-          : 'أُعيدت البطاقة لصندوق المراجعة اليومية',
+        ? 'حفظتها ✓ — رُقّيت البطاقة في صندوق لايتنر'
+        : 'أخطأت ↺ — أُعيدت البطاقة لآخر طابور الجلسة',
     );
   };
 
   const handleChangeFontScale = (delta: number) => {
-    setFontScale((prev) => {
-      const next = Math.min(1.32, Math.max(0.86, Number((prev + delta).toFixed(2))));
-      return next;
-    });
+    setFontScale((prev) => Math.min(1.32, Math.max(0.86, Number((prev + delta).toFixed(2)))));
   };
 
   const handleExportJson = () => {
@@ -342,6 +424,9 @@ export default function App() {
       studyPlanDays,
       studyPlanDone,
       fontScale,
+      vaultMastered,
+      clozeSolved,
+      sprintBestScore,
     });
     const blob = new Blob([jsonText], { type: 'application/json;charset=utf-8' });
     const url = URL.createObjectURL(blob);
@@ -369,6 +454,9 @@ export default function App() {
     if (data.studyPlanDays) setStudyPlanDays(data.studyPlanDays);
     if (data.studyPlanDone) setStudyPlanDone(data.studyPlanDone);
     if (data.fontScale) setFontScale(data.fontScale);
+    if (data.vaultMastered) setVaultMastered(data.vaultMastered);
+    if (data.clozeSolved) setClozeSolved(data.clozeSolved);
+    if (data.sprintBestScore !== undefined) setSprintBestScore(data.sprintBestScore);
     showToast('تم استيراد كامل بيانات التقدم بنجاح');
   };
 
@@ -380,17 +468,13 @@ export default function App() {
         progressPercent={progress.percent}
         fullyMasteredCount={progress.fullyMasteredModules}
         totalUnits={MODULES.length}
-        dueFlashcards={flashcardStats.due}
+        vaultMasteredCount={vaultMasteredCount}
+        vaultTotal={VAULT_CARDS.length}
         theme={theme}
         onToggleTheme={() => setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'))}
         zenMode={zenMode}
-        onToggleZenMode={() => setZenMode((z) => !z)}
-        fontScale={fontScale}
-        onChangeFontScale={handleChangeFontScale}
         onOpenSearch={() => setSearchOpen(true)}
         onOpenSettings={() => setSettingsOpen(true)}
-        onTimerComplete={(m) => showToast(`أحسنت! أتممت جلسة مراجعة مركزة لمدة ${m} دقيقة`)}
-        examCount={EXAM_BANK.length}
         interviewCount={INTERVIEW_QS.length}
         conflictCount={CONFLICTS.length}
       />
@@ -413,6 +497,28 @@ export default function App() {
             totalUnits={MODULES.length}
           />
 
+          {!zenMode && (
+            <GuidedRibbon
+              steps={guidedSteps}
+              overallPercent={progress.percent}
+              vaultMasteredCount={vaultMasteredCount}
+              vaultTotal={VAULT_CARDS.length}
+              onSelectStep={handleSelectGuidedStep}
+            />
+          )}
+
+          {activeTab === 'vault' && (
+            <VaultTab
+              tiers={VAULT_TIERS}
+              cards={VAULT_CARDS}
+              masteredMap={vaultMastered}
+              focusedCardId={focusedVaultId}
+              focusNonce={focusNonce}
+              onToggleMastered={handleToggleVaultMastered}
+              onResetVault={handleResetVault}
+            />
+          )}
+
           {activeTab === 'lessons' && (
             <LessonsTab
               modules={MODULES}
@@ -428,7 +534,6 @@ export default function App() {
               onToggleStar={handleToggleStar}
               onSubmitLessonQuiz={handleSubmitLessonQuiz}
               onJumpToLegalText={(textId) => handleJumpToLegalText(textId)}
-              onSpeakChunks={tts.startQueue}
               onResetProgress={handleResetProgress}
             />
           )}
@@ -439,7 +544,6 @@ export default function App() {
               focusedTextId={focusedTextId}
               initialSearch={deepSearchQuery}
               focusNonce={focusNonce}
-              onSpeakChunks={tts.startQueue}
               onNotify={showToast}
             />
           )}
@@ -452,29 +556,33 @@ export default function App() {
             />
           )}
 
-          {activeTab === 'exams' && (
-            <ExamsTab
-              bank={EXAM_BANK}
-              examAnswers={examAnswers}
-              bestExamScore={bestExamScore}
-              onSelectAnswer={handleSelectExamAnswer}
-              onRestartExam={handleRestartExam}
-              onSpeakChunks={tts.startQueue}
-            />
-          )}
-
-          {activeTab === 'flashcards' && (
-            <FlashcardsTab
-              cards={FLASHCARDS_BANK}
-              srsMap={flashcardSrs}
+          {activeTab === 'recall' && (
+            <ActiveRecallLabTab
+              initialMode={recallMode}
+              modeNonce={recallModeNonce}
+              flashcards={FLASHCARDS_BANK}
+              flashcardSrs={flashcardSrs}
               focusedCardId={focusedCardId}
-              focusNonce={focusNonce}
-              onRateCard={handleRateFlashcard}
+              onRateFlashcard={handleRateFlashcard}
               onResetFlashcards={() => {
                 setFlashcardSrs({});
-                showToast('تمت إعادة ضبط جدولة البطاقات الذكية');
+                showToast('تمت إعادة ضبط جدولة بطاقات لايتنر');
               }}
-              onSpeakChunks={tts.startQueue}
+              clozeDrills={CLOZE_DRILLS}
+              clozeSolved={clozeSolved}
+              onMarkClozeSolved={handleMarkClozeSolved}
+              onResetCloze={() => {
+                setClozeSolved({});
+                showToast('تم تصفير تمارين ملء الفراغ');
+              }}
+              sprintQuestions={SPRINT_QUESTIONS}
+              sprintBestScore={sprintBestScore}
+              onUpdateSprintBest={handleUpdateSprintBest}
+              examBank={EXAM_BANK}
+              examAnswers={examAnswers}
+              bestExamScore={bestExamScore}
+              onSelectExamAnswer={handleSelectExamAnswer}
+              onRestartExam={handleRestartExam}
             />
           )}
 
@@ -485,7 +593,6 @@ export default function App() {
               focusedQuestionId={focusedInterviewId}
               focusNonce={focusNonce}
               onMarkStatus={handleMarkInterviewStatus}
-              onSpeakChunks={tts.startQueue}
               onNotify={showToast}
             />
           )}
@@ -501,7 +608,6 @@ export default function App() {
               terms={GLOSSARY_TERMS}
               initialSearch={deepSearchQuery}
               focusNonce={focusNonce}
-              onSpeakChunks={tts.startQueue}
             />
           )}
 
@@ -533,11 +639,10 @@ export default function App() {
         </footer>
       </div>
 
-      <AudioDock tts={tts} />
-
       <GlobalSearchModal
         open={searchOpen}
         onClose={() => setSearchOpen(false)}
+        vault={VAULT_CARDS}
         modules={MODULES}
         texts={FULL_TEXTS}
         schedules={SCHEDULES}
@@ -553,12 +658,17 @@ export default function App() {
         onClose={() => setSettingsOpen(false)}
         theme={theme}
         onToggleTheme={() => setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'))}
+        vaultMasteredCount={vaultMasteredCount}
+        vaultTotal={VAULT_CARDS.length}
         doneItems={progress.doneItems}
         totalItems={progress.totalItems}
         masteredUnits={progress.fullyMasteredModules}
         totalUnits={MODULES.length}
         masteredFlashcards={flashcardStats.mastered}
         totalFlashcards={FLASHCARDS_BANK.length}
+        clozeSolvedCount={clozeSolvedCount}
+        clozeTotal={CLOZE_DRILLS.length}
+        sprintBestScore={sprintBestScore}
         notesCount={notesCount}
         answeredExams={answeredExamsCount}
         totalExams={EXAM_BANK.length}

@@ -17,12 +17,17 @@ interface SettingsModalProps {
   onClose: () => void;
   theme: ThemeMode;
   onToggleTheme: () => void;
+  vaultMasteredCount?: number;
+  vaultTotal?: number;
   doneItems: number;
   totalItems: number;
   masteredUnits?: number;
   totalUnits?: number;
   masteredFlashcards?: number;
   totalFlashcards?: number;
+  clozeSolvedCount?: number;
+  clozeTotal?: number;
+  sprintBestScore?: number | null;
   notesCount: number;
   answeredExams: number;
   totalExams: number;
@@ -38,12 +43,17 @@ export function SettingsModal({
   onClose,
   theme,
   onToggleTheme,
+  vaultMasteredCount = 0,
+  vaultTotal = 16,
   doneItems,
   totalItems,
   masteredUnits = 0,
   totalUnits = 9,
   masteredFlashcards = 0,
   totalFlashcards = 32,
+  clozeSolvedCount = 0,
+  clozeTotal = 20,
+  sprintBestScore = null,
   notesCount,
   answeredExams,
   totalExams,
@@ -165,35 +175,35 @@ export function SettingsModal({
             </div>
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 text-center">
               <div className="rounded-lg bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 p-2.5">
+                <div className="font-mono-num text-base font-extrabold text-rose-600 dark:text-rose-400">
+                  {vaultMasteredCount} / {vaultTotal}
+                </div>
+                <div className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+                  خزنة الحفظ الإلزامي
+                </div>
+              </div>
+              <div className="rounded-lg bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 p-2.5">
                 <div className="font-mono-num text-base font-extrabold text-emerald-700 dark:text-emerald-400">
                   {doneItems} / {totalItems}
                 </div>
                 <div className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
-                  محاور الدروس
-                </div>
-              </div>
-              <div className="rounded-lg bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 p-2.5">
-                <div className="font-mono-num text-base font-extrabold text-emerald-700 dark:text-emerald-400">
-                  {masteredUnits} / {totalUnits}
-                </div>
-                <div className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
-                  وحدات مُتقَنة
+                  محاور الدروس ({masteredUnits}/{totalUnits})
                 </div>
               </div>
               <div className="rounded-lg bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 p-2.5">
                 <div className="font-mono-num text-base font-extrabold text-sky-700 dark:text-sky-400">
-                  {masteredFlashcards} / {totalFlashcards}
+                  {masteredFlashcards}/{totalFlashcards} · {clozeSolvedCount}/{clozeTotal}
                 </div>
                 <div className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
-                  البطاقات المتقنة
+                  لايتنر وملء الفراغ
                 </div>
               </div>
               <div className="rounded-lg bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 p-2.5">
-                <div className="font-mono-num text-base font-extrabold text-sky-700 dark:text-sky-400">
-                  {notesCount}
+                <div className="font-mono-num text-base font-extrabold text-amber-700 dark:text-amber-400">
+                  {sprintBestScore !== null ? `${sprintBestScore} إجابة` : '—'}
                 </div>
                 <div className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
-                  ملاحظات مدوّنة
+                  رقم قياسي (60 ثانية)
                 </div>
               </div>
               <div className="rounded-lg bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 p-2.5">
@@ -202,15 +212,15 @@ export function SettingsModal({
                   {bestExamScore !== null ? ` (${bestExamScore}%)` : ''}
                 </div>
                 <div className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
-                  الاختبارات المنجزة
+                  الاختبارات (QCM)
                 </div>
               </div>
               <div className="rounded-lg bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 p-2.5">
                 <div className="font-mono-num text-base font-extrabold text-slate-900 dark:text-slate-100">
-                  {masteredInterviews} / {totalInterviews}
+                  {masteredInterviews}/{totalInterviews} · {notesCount} م
                 </div>
                 <div className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
-                  المقابلة والنوازل
+                  المقابلة والملاحظات
                 </div>
               </div>
             </div>
